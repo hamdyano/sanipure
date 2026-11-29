@@ -31,7 +31,11 @@ const ShopWashbasinsPage = () => {
     Object.entries(activeSelected).every(([filterId, options]) => {
       if (filterId === excludeFilterId) return true;
       if (options.length === 0) return true;
-      return options.includes(product[filterId] as string);
+      const value = product[filterId];
+      if (Array.isArray(value)) {
+        return value.some((v) => options.includes(v));
+      }
+      return options.includes(value as string);
     });
 
   const filteredProducts =
@@ -39,10 +43,11 @@ const ShopWashbasinsPage = () => {
 
   const getCount = (filterId: string, option: string) => {
     if (!catalog) return 0;
-    return catalog.products.filter(
-      (product) =>
-        matchesFilters(product, selected, filterId) && product[filterId] === option
-    ).length;
+    return catalog.products.filter((product) => {
+      if (!matchesFilters(product, selected, filterId)) return false;
+      const value = product[filterId];
+      return Array.isArray(value) ? value.includes(option) : value === option;
+    }).length;
   };
 
   return (
@@ -85,7 +90,7 @@ const ShopWashbasinsPage = () => {
 
           <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 xl:grid-cols-3">
             {filteredProducts.map((product) => {
-              const topLine = [product.series, product.type].filter(Boolean).join(" · ");
+              const topLine = [product.series, product.type].flat().filter(Boolean).join(" · ");
               const bottomLine = [
                 product.material,
                 product.shape,

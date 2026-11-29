@@ -35,8 +35,16 @@ const CATEGORIES: {
   slug: CategorySlug;
   label: string;
   api: typeof washbasinsApi;
+  // Filters where a product can have several options at once (see
+  // ProductManager's multiSelectFilters).
+  multiSelectFilters?: string[];
 }[] = [
-  { slug: "washbasins", label: "Washbasins", api: washbasinsApi },
+  {
+    slug: "washbasins",
+    label: "Washbasins",
+    api: washbasinsApi,
+    multiSelectFilters: ["type"],
+  },
   { slug: "toilets", label: "Toilets", api: toiletsApi },
   { slug: "bathtubs", label: "Bathtubs", api: bathtubsApi },
   {
@@ -215,6 +223,7 @@ const DashboardPage = () => {
             api={activeConfig.api}
             onClose={() => setActiveCategory(null)}
             showDisplaySection
+            multiSelectFilters={activeConfig.multiSelectFilters}
           />
         )}
       </section>

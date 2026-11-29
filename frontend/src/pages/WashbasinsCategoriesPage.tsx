@@ -31,7 +31,11 @@ const WashbasinsCategoriesPage = () => {
     Object.entries(activeSelected).every(([filterId, options]) => {
       if (filterId === excludeFilterId) return true;
       if (options.length === 0) return true;
-      return options.includes(product[filterId] as string);
+      const value = product[filterId];
+      if (Array.isArray(value)) {
+        return value.some((v) => options.includes(v));
+      }
+      return options.includes(value as string);
     });
 
   const matchesSearch = (product: Product) => {
@@ -47,12 +51,12 @@ const WashbasinsCategoriesPage = () => {
 
   const getCount = (filterId: string, option: string) => {
     if (!catalog) return 0;
-    return catalog.products.filter(
-      (product) =>
-        matchesFilters(product, selected, filterId) &&
-        matchesSearch(product) &&
-        product[filterId] === option
-    ).length;
+    return catalog.products.filter((product) => {
+      if (!matchesFilters(product, selected, filterId)) return false;
+      if (!matchesSearch(product)) return false;
+      const value = product[filterId];
+      return Array.isArray(value) ? value.includes(option) : value === option;
+    }).length;
   };
 
   return (
@@ -94,7 +98,7 @@ const WashbasinsCategoriesPage = () => {
 
           <div className="grid grid-cols-1 gap-x-6 gap-y-10 xl:grid-cols-2">
             {filteredProducts.map((product) => {
-              const topLine = [product.series, product.type].filter(Boolean).join(" · ");
+              const topLine = [product.series, product.type].flat().filter(Boolean).join(" · ");
               const bottomLine = [
                 product.material,
                 product.shape,

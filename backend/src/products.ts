@@ -46,15 +46,26 @@ export const httpUrl = (value: unknown): string | undefined => {
 // so a submitted attribute must never be stored under one of them.
 const RESERVED_ATTRIBUTE_KEYS = new Set(["id", "name", "display", "addedBy", "lastChange"]);
 
+// Most attributes hold one value; a multi-select filter (e.g. a washbasin's
+// "type") holds a list of them, so a product can match several options.
+const MAX_ATTRIBUTE_VALUES = 50;
+
 const parseAttributes = (rawAttributes: Record<string, unknown>) => {
-  const attributes: Record<string, string> = {};
+  const attributes: Record<string, string | string[]> = {};
   for (const [key, value] of Object.entries(rawAttributes)) {
     if (RESERVED_ATTRIBUTE_KEYS.has(key)) continue;
     if (typeof value === "string" && value.trim() !== "") {
       attributes[key] = value;
+    } else if (Array.isArray(value) && key !== "image") {
+      const values = [
+        ...new Set(
+          value.filter((v): v is string => typeof v === "string" && v.trim() !== "")
+        ),
+      ].slice(0, MAX_ATTRIBUTE_VALUES);
+      if (values.length) attributes[key] = values;
     }
   }
-  if ("image" in attributes) {
+  if (typeof attributes.image === "string") {
     const image = httpUrl(attributes.image);
     if (image) attributes.image = image;
     else delete attributes.image;
@@ -64,7 +75,8 @@ const parseAttributes = (rawAttributes: Record<string, unknown>) => {
 
 // The "For Display" section's shape: full spec-sheet data shown on a
 // product's public detail page, distinct from the top-level filter
-// attributes above (which only ever hold single strings). Stored under
+// attributes above (a string, or a list of strings for a multi-select
+// filter). Stored under
 // attributes.display so it rides along in the same Json column.
 export interface ProductDisplayColor {
   name: string;

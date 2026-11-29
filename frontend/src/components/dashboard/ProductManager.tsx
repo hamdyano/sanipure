@@ -87,6 +87,10 @@ interface ProductManagerProps {
   // file) shown on the product's public detail page. Only toilets use this
   // today; other categories keep the plain filter-attributes form.
   showDisplaySection?: boolean;
+  // Filters (by id, e.g. "type") where a product can have several options at
+  // once. They're shown as toggle chips instead of a dropdown and saved as a
+  // list.
+  multiSelectFilters?: string[];
 }
 
 const inputClasses =
@@ -112,11 +116,17 @@ const reportError = (err: unknown) => {
   }
 };
 
+// A filter attribute's value(s) as a list: one value, several (multi-select
+// filters), or none.
+const asList = (value: unknown): string[] => {
+  if (Array.isArray(value)) {
+    return value.filter((v): v is string => typeof v === "string" && v.length > 0);
+  }
+  return typeof value === "string" && value.length > 0 ? [value] : [];
+};
+
 const describeProduct = (product: Product, filters: Filter[]) =>
-  filters
-    .map((filter) => product[filter.id])
-    .filter((value): value is string => typeof value === "string" && value.length > 0)
-    .join(" · ");
+  filters.flatMap((filter) => asList(product[filter.id])).join(" · ");
 
 const formatChangeTime = (at: string) =>
   new Date(at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
@@ -141,6 +151,7 @@ const ProductManager = ({
   api,
   onClose,
   showDisplaySection = false,
+  multiSelectFilters = [],
 }: ProductManagerProps) => {
   const [myProducts, setMyProducts] = useState<ManagedProduct[]>([]);
   const [loadingMine, setLoadingMine] = useState(true);
@@ -150,7 +161,7 @@ const ProductManager = ({
 
   const [editingId, setEditingId] = useState<string | null>(null);
   const [name, setName] = useState("");
-  const [selected, setSelected] = useState<Record<string, string>>({});
+  const [selected, setSelected] = useState<Record<string, string | string[]>>({});
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -230,11 +241,11 @@ const ProductManager = ({
   const openEditForm = (product: Product) => {
     setEditingId(product.id);
     setName(product.name);
-    const nextSelected: Record<string, string> = {};
+    const nextSelected: Record<string, string | string[]> = {};
     for (const [key, value] of Object.entries(product)) {
-      if (key !== "id" && key !== "name" && key !== "image" && typeof value === "string") {
-        nextSelected[key] = value;
-      }
+      if (key === "id" || key === "name" || key === "image") continue;
+      if (typeof value === "string") nextSelected[key] = value;
+      else if (Array.isArray(value)) nextSelected[key] = asList(value);
     }
     setSelected(nextSelected);
     setImageFile(null);
@@ -280,6 +291,19 @@ const ProductManager = ({
     );
 
     formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  // Turns one option of a multi-select filter on or off. A product saved
+  // before the filter became multi-select holds a single string, which
+  // asList treats as a one-item list.
+  const toggleMultiOption = (filterId: string, option: string) => {
+    setSelected((prev) => {
+      const current = asList(prev[filterId]);
+      const next = current.includes(option)
+        ? current.filter((o) => o !== option)
+        : [...current, option];
+      return { ...prev, [filterId]: next };
+    });
   };
 
   const handleImageChange = (event: ChangeEvent<HTMLInputElement>) => {
@@ -703,23 +727,51 @@ const ProductManager = ({
           {loadingFilters && <p className="text-sm text-white/60">Loading options…</p>}
           {filters.map((filter) => (
             <div key={filter.id}>
-              <label className="mb-1 block text-sm text-white/70">{filter.label}</label>
-              <select
-                value={selected[filter.id] ?? ""}
-                onChange={(e) =>
-                  setSelected((prev) => ({ ...prev, [filter.id]: e.target.value }))
-                }
-                className={selectClasses}
-              >
-                <option value="" className={optionClasses}>
-                  — Not specified —
-                </option>
-                {filter.options.map((option) => (
-                  <option key={option} value={option} className={optionClasses}>
-                    {option}
+              <label className="mb-1 block text-sm text-white/70">
+                {filter.label}
+                {multiSelectFilters.includes(filter.id) && (
+                  <span className="ml-2 text-xs text-white/40">(pick any)</span>
+                )}
+              </label>
+              {multiSelectFilters.includes(filter.id) ? (
+                <div className="flex flex-wrap gap-2" role="group" aria-label={filter.label}>
+                  {filter.options.map((option) => {
+                    const active = asList(selected[filter.id]).includes(option);
+                    return (
+                      <button
+                        key={option}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => toggleMultiOption(filter.id, option)}
+                        className={`rounded-full border px-4 py-2 text-sm transition-colors ${
+                          active
+                            ? "border-white bg-white text-black"
+                            : "border-white/20 text-white/70 hover:border-white/60 hover:text-white"
+                        }`}
+                      >
+                        {option}
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : (
+                <select
+                  value={asList(selected[filter.id])[0] ?? ""}
+                  onChange={(e) =>
+                    setSelected((prev) => ({ ...prev, [filter.id]: e.target.value }))
+                  }
+                  className={selectClasses}
+                >
+                  <option value="" className={optionClasses}>
+                    — Not specified —
                   </option>
-                ))}
-              </select>
+                  {filter.options.map((option) => (
+                    <option key={option} value={option} className={optionClasses}>
+                      {option}
+                    </option>
+                  ))}
+                </select>
+              )}
             </div>
           ))}
         </div>
