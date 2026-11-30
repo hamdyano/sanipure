@@ -179,7 +179,9 @@ const ProductDetail = ({
         <section className="mt-4 grid grid-cols-1 gap-6 rounded-3xl bg-[#d2d3d5] p-5 [color-scheme:light] md:grid-cols-[96px_1fr] md:p-7 lg:grid-cols-[104px_1fr_minmax(280px,340px)] lg:gap-8">
           {/* Thumbnails: a row under the photo on phones, a column on the left otherwise. */}
           {gallery.length > 1 && (
-            <div className="order-2 flex gap-3 overflow-x-auto md:order-none md:max-h-[460px] md:flex-col md:overflow-y-auto md:overflow-x-visible">
+            // -m-1 p-1: the scroll container clips everything outside its box, so
+            // give the selected thumbnail's ring (2px + 2px offset) room to show.
+            <div className="order-2 -m-1 flex gap-3 overflow-x-auto p-1 md:order-none md:max-h-[468px] md:flex-col md:overflow-y-auto">
               {gallery.map((image, index) => (
                 <button
                   key={`${image}-${index}`}
