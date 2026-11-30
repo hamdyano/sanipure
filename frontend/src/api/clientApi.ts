@@ -67,6 +67,8 @@ export interface ProductDisplayColor {
   name: string;
   code?: string;
   image?: string;
+  /** Place among the product's colours, 1 = first. The server saves them in this order. */
+  order?: number;
 }
 
 export interface ProductDisplaySize {

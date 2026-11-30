@@ -4,6 +4,7 @@ import axios from "axios";
 import RevealSection from "../components/shared/RevealSection";
 import DataEntryTeam from "../components/dashboard/DataEntryTeam";
 import ProductManager from "../components/dashboard/ProductManager";
+import CollectionManager from "../components/dashboard/CollectionManager";
 import {
   dashboardLabel,
   getProfile,
@@ -64,9 +65,14 @@ const CATEGORIES: {
   },
 ];
 
+const COLLECTIONS_SLUG = "bathroom-collection";
+
 const DashboardPage = () => {
   const navigate = useNavigate();
-  const [activeCategory, setActiveCategory] = useState<CategorySlug | null>(null);
+  // A product category, or the Bathroom Collection page's series.
+  const [activeCategory, setActiveCategory] = useState<
+    CategorySlug | typeof COLLECTIONS_SLUG | null
+  >(null);
 
   // Asked from the server each time rather than taken from the session, which
   // may be older than a role change. Null until the answer arrives.
@@ -213,7 +219,35 @@ const DashboardPage = () => {
               </button>
             );
           })}
+          <button
+            type="button"
+            onClick={() =>
+              setActiveCategory((prev) => (prev === COLLECTIONS_SLUG ? null : COLLECTIONS_SLUG))
+            }
+            className={`flex items-center gap-3 rounded-full py-2 pl-2 pr-8 text-sm font-medium uppercase tracking-wide transition-colors ${
+              activeCategory === COLLECTIONS_SLUG
+                ? "bg-white/20 text-white"
+                : "bg-white text-black hover:bg-white/80"
+            }`}
+          >
+            {categoryImage(COLLECTIONS_SLUG) ? (
+              <img
+                src={categoryImage(COLLECTIONS_SLUG)}
+                alt=""
+                className="h-10 w-10 shrink-0 rounded-full object-cover"
+              />
+            ) : (
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center text-xl leading-none">
+                +
+              </span>
+            )}
+            Add Bathroom Collection
+          </button>
         </div>
+
+        {activeCategory === COLLECTIONS_SLUG && (
+          <CollectionManager onClose={() => setActiveCategory(null)} />
+        )}
 
         {activeConfig && (
           <ProductManager

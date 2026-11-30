@@ -73,6 +73,27 @@ model Product {
   @@index([createdById])
 }
 
+// A series added from the dashboard to the Bathroom Collection page, placed
+// among the built-in series in frontend/src/data/bathroomCollection.ts at
+// "position" (1 = first on the page), or after them all if it has none.
+// "pieces" holds its washbasins, toilets, bidets and sets in display order:
+// [{ name, group, image, sizes?, colors?: [{ name, hex }], features?, note? }]
+// (see collections.ts).
+model BathroomSeries {
+  id                String    @id @default(cuid())
+  slug              String    @unique
+  name              String
+  description       String    @default("")
+  cover             String
+  pieces            Json      @default("[]")
+  position          Int?
+  createdByEmail    String?
+  lastEditedAt      DateTime?
+  lastEditedByEmail String?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+}
+
 // What an account may do:
 //  - visitor: own profile and wishlist only (every new account)
 //  - data_entry: also adds products, edits or deletes any product (each change

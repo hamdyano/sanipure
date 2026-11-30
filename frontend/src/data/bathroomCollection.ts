@@ -57,7 +57,14 @@ export interface CollectionSeries {
   description: string;
   cover: string;
   pieces: SeriesPiece[];
+  /**
+   * Swatch colours for colour names not in GLAZE_COLORS, e.g. a custom glaze
+   * picked for a series added from the dashboard.
+   */
+  swatches?: Record<string, string>;
 }
+
+export const PIECE_GROUPS: PieceGroup[] = ["Washbasin", "Toilet", "Bidet", "Set"];
 
 /** Swatch colours for the glazes named on the pieces below. */
 export const GLAZE_COLORS: Record<string, string> = {

@@ -82,7 +82,11 @@ export interface ProductDisplayColor {
   name: string;
   code?: string;
   image?: string;
+  /** Place among the product's colours, 1 = first (see sanitizeDisplay). */
+  order?: number;
 }
+
+const MAX_COLOR_ORDER = 999;
 
 export interface ProductDisplaySize {
   name: string;
@@ -159,16 +163,25 @@ const sanitizeDisplay = (raw: unknown): ProductDisplay | undefined => {
   if (Array.isArray(src.colors)) {
     const colors = src.colors
       .filter((c): c is Record<string, unknown> => !!c && typeof c === "object")
-      .map((c) => {
+      .map((c): ProductDisplayColor => {
         const image = httpUrl(c.image);
         const code = trimmedString(c.code);
+        const order = Number(c.order);
+        const hasOrder =
+          c.order !== "" && c.order !== null && Number.isInteger(order) && order >= 1 && order <= MAX_COLOR_ORDER;
         return {
           name: typeof c.name === "string" ? c.name.trim() : "",
           ...(code ? { code } : {}),
           ...(image ? { image } : {}),
+          ...(hasOrder ? { order } : {}),
         };
       })
       .filter((c) => c.name || c.code || c.image);
+    // Saved in the order the colours are shown everywhere (product page, shop
+    // grids): numbered ones by their number, then any without a number as
+    // entered. Equal numbers keep the order they were entered in.
+    const rank = (c: ProductDisplayColor) => c.order ?? Number.POSITIVE_INFINITY;
+    colors.sort((a, b) => rank(a) - rank(b));
     if (colors.length) display.colors = colors;
   }
 

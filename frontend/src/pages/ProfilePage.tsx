@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 import RevealSection from "../components/shared/RevealSection";
-import WishlistSection from "../components/profile/WishlistSection";
+import WishlistSection, { GreenArrow } from "../components/profile/WishlistSection";
 import {
   getProfile,
   isAuthenticated,
@@ -12,25 +12,36 @@ import {
   uploadProfileImage,
   type Profile,
   type ProfileInput,
+  type UserRole,
 } from "../api/clientApi";
+import { useWishlist } from "../lib/wishlist";
 import {
   showErrorToast,
   showSuccessToast,
   showUnexpectedErrorToast,
 } from "../lib/toast";
 
+// Dark page with a faint grid, a green glow behind the photo, thin green lines
+// over each section's title, and green circle accents on buttons and cards.
+
 const inputClasses =
-  "w-full rounded-md border border-white/20 bg-transparent px-4 py-3 text-sm text-white placeholder-white/40 outline-none transition-colors focus:border-white";
+  "w-full rounded-lg border border-white/15 bg-[#0b0d0c] px-4 py-3 text-sm text-white placeholder-white/35 outline-none transition-colors focus:border-green-500";
 
 const primaryButton =
-  "rounded-full bg-white px-6 py-3 text-sm font-medium uppercase tracking-wide text-black transition-colors hover:bg-white/80 disabled:cursor-not-allowed disabled:opacity-60";
+  "rounded-full bg-green-600 px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-green-500 disabled:cursor-not-allowed disabled:opacity-60";
 
 const secondaryButton =
-  "rounded-full border border-white/30 px-6 py-3 text-sm font-medium uppercase tracking-wide text-white transition-colors hover:border-white disabled:cursor-not-allowed disabled:opacity-60";
+  "rounded-full border border-green-500/30 bg-[#0f1712] px-6 py-3 text-sm font-medium text-white transition-colors hover:border-green-500/70 disabled:cursor-not-allowed disabled:opacity-60";
 
 const BIO_MAX = 500;
 const AVATAR_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/avif"];
 const AVATAR_MAX_BYTES = 5 * 1024 * 1024;
+
+const ROLE_LABELS: Record<UserRole, string> = {
+  visitor: "Member",
+  data_entry: "Data Entry",
+  admin: "Admin",
+};
 
 // The optional details that count towards "profile complete".
 const COMPLETION_FIELDS: { key: keyof Profile; label: string }[] = [
@@ -75,52 +86,92 @@ const initialsOf = (profile: Pick<Profile, "fullName" | "username">) =>
     .map((part) => part[0]!.toUpperCase())
     .join("");
 
-const Avatar = ({
-  url,
-  initials,
-  size,
-}: {
-  url: string | null;
-  initials: string;
-  size: "md" | "lg";
-}) => {
-  const sizeClasses = size === "lg" ? "h-28 w-28 text-3xl" : "h-20 w-20 text-xl";
+const formatDate = (iso: string) =>
+  new Date(iso).toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
+
+// ---------------------------------------------------------------------------
+// Small pieces of the design
+// ---------------------------------------------------------------------------
+
+const AccentLine = ({ className = "" }: { className?: string }) => (
+  <span
+    aria-hidden="true"
+    className={`block h-px w-36 bg-gradient-to-r from-green-500/80 to-transparent ${className}`}
+  />
+);
+
+const iconPaths = {
+  heart:
+    "M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2Z",
+  basket: "M5 10h14l-1.4 9H6.4L5 10Zm3 0 4-6 4 6M9.5 14v2m5-2v2",
+  check: "m7 12.5 3.2 3L17 9",
+  user: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8a7 7 0 0 1 14 0",
+  calendar: "M5 6h14v14H5V6Zm0 4h14M9 4v4m6-4v4",
+  pin: "M12 21s-6.5-6.1-6.5-11a6.5 6.5 0 0 1 13 0c0 4.9-6.5 11-6.5 11Zm0-8.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z",
+  gauge: "M4 16a8 8 0 1 1 16 0M12 16l4-5",
+  mail: "M4 6h16v12H4V6Zm0 0 8 7 8-7",
+  phone:
+    "M6.6 3.5h3l1.5 4.2-2 1.3a11 11 0 0 0 5.9 5.9l1.3-2 4.2 1.5v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2Z",
+  chat: "M4.5 19.5 6 15.6A7.5 7.5 0 1 1 8.6 18l-4.1 1.5Z",
+};
+
+const Icon = ({ name, className = "h-4 w-4" }: { name: keyof typeof iconPaths; className?: string }) => (
+  <svg
+    viewBox="0 0 24 24"
+    className={className}
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={2}
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d={iconPaths[name]} />
+  </svg>
+);
+
+// A pill like "See my work": green circle with an icon, then the label.
+const pillClasses =
+  "flex items-center gap-2.5 rounded-full border border-green-500/30 bg-[#0f1712]/80 py-1.5 pl-1.5 pr-5 text-sm text-white backdrop-blur transition-colors hover:border-green-500/70 md:text-base";
+
+const PillIcon = ({ name }: { name: keyof typeof iconPaths }) => (
+  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-green-600 text-white">
+    <Icon name={name} />
+  </span>
+);
+
+const Avatar = ({ url, initials, size }: { url: string | null; initials: string; size: "md" | "hero" }) => {
+  if (size === "hero") {
+    return url ? (
+      <img
+        src={url}
+        alt=""
+        className="h-64 w-64 rounded-full object-cover [mask-image:linear-gradient(to_bottom,black_60%,transparent_98%)] md:h-80 md:w-80"
+      />
+    ) : (
+      <div
+        aria-hidden="true"
+        className="flex h-64 w-64 items-center justify-center rounded-full bg-gradient-to-b from-green-900/60 to-transparent pb-16 text-7xl font-light text-white/80 md:h-80 md:w-80"
+      >
+        {initials}
+      </div>
+    );
+  }
   return url ? (
-    <img
-      src={url}
-      alt=""
-      className={`${sizeClasses} shrink-0 rounded-full border border-white/10 object-cover`}
-    />
+    <img src={url} alt="" className="h-20 w-20 shrink-0 rounded-full border border-green-500/30 object-cover" />
   ) : (
     <div
       aria-hidden="true"
-      className={`${sizeClasses} flex shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/10 font-semibold text-white`}
+      className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full border border-green-500/30 bg-green-900/30 text-xl font-semibold text-white"
     >
       {initials}
     </div>
   );
 };
 
-const DetailRow = ({ label, value }: { label: string; value: ReactNode }) => (
-  <div className="grid gap-1 border-b border-white/10 py-4 last:border-b-0 sm:grid-cols-[10rem_1fr] sm:gap-4">
-    <dt className="text-sm text-white/50">{label}</dt>
-    <dd className="break-words text-sm text-white">
-      {value || <span className="text-white/35">Not added yet</span>}
-    </dd>
-  </div>
-);
-
-const Field = ({
-  label,
-  hint,
-  children,
-}: {
-  label: string;
-  hint?: ReactNode;
-  children: ReactNode;
-}) => (
+const Field = ({ label, hint, children }: { label: string; hint?: ReactNode; children: ReactNode }) => (
   <label className="block">
-    <span className="mb-1 flex items-baseline justify-between gap-4 text-sm text-white/70">
+    <span className="mb-1.5 flex items-baseline justify-between gap-4 text-sm text-white/70">
       {label}
       {hint && <span className="text-xs text-white/40">{hint}</span>}
     </span>
@@ -128,9 +179,57 @@ const Field = ({
   </label>
 );
 
+// One detail in the account grid: tiny label, value, or "Not added yet".
+const DetailCard = ({ label, value }: { label: string; value: string | null }) => (
+  <div className="rounded-lg border border-white/10 bg-[#101312]/80 px-5 py-4">
+    <p className="text-[11px] uppercase tracking-[0.15em] text-white/40">{label}</p>
+    <p className={`mt-1.5 break-words text-sm ${value ? "text-white" : "text-white/30"}`}>
+      {value || "Not added yet"}
+    </p>
+  </div>
+);
+
+// One icon in the "Contact details" bar, linked when it can be.
+const ContactItem = ({
+  icon,
+  label,
+  value,
+  href,
+  color,
+}: {
+  icon: keyof typeof iconPaths;
+  label: string;
+  value: string | null;
+  href?: string;
+  color: string;
+}) => {
+  const content = (
+    <>
+      <span className={value ? color : "text-white/25"}>
+        <Icon name={icon} className="h-6 w-6" />
+      </span>
+      <span className="max-w-[11rem] truncate text-xs text-white/80" title={value ?? undefined}>
+        {value || "Not added"}
+      </span>
+      <span className="text-[10px] text-white/40">{label}</span>
+    </>
+  );
+  const classes = "flex min-w-[5.5rem] flex-col items-center gap-1 px-2 py-1";
+  return value && href ? (
+    <a href={href} target={href.startsWith("http") ? "_blank" : undefined} rel="noreferrer" className={`${classes} rounded-lg transition-colors hover:bg-white/5`}>
+      {content}
+    </a>
+  ) : (
+    <div className={classes}>{content}</div>
+  );
+};
+
+// ---------------------------------------------------------------------------
+
 const ProfilePage = () => {
   const navigate = useNavigate();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const wishlist = useWishlist();
 
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
@@ -174,6 +273,7 @@ const ProfilePage = () => {
     if (!profile) return;
     setForm(toFormValues(profile));
     setEditing(true);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const cancelEditing = () => {
@@ -239,23 +339,45 @@ const ProfilePage = () => {
     }
   };
 
+  const scrollToWishlist = () =>
+    document.getElementById("wishlist")?.scrollIntoView({ behavior: "smooth", block: "start" });
+
   const missing = profile ? COMPLETION_FIELDS.filter(({ key }) => !profile[key]) : [];
   const completion = Math.round(
     ((COMPLETION_FIELDS.length - missing.length) / COMPLETION_FIELDS.length) * 100,
   );
 
-  return (
-    <>
-      <RevealSection className="bg-black px-6 pb-4 pt-20 text-center md:pt-28">
-        <h1 className="text-4xl font-semibold text-white md:text-5xl">My Profile</h1>
-        <p className="mx-auto mt-4 max-w-2xl text-lg text-white/70">
-          Your account details. Add any missing info whenever you like.
-        </p>
-      </RevealSection>
+  // "Ahmed Hassan" -> big "Ahmed" with "HASSAN" spaced out above it; a
+  // single name shows the username there instead.
+  const displayName = profile ? profile.fullName || profile.username : "";
+  const [firstName = "", ...otherNames] = displayName.split(/\s+/).filter(Boolean);
+  const overline = otherNames.length ? otherNames.join(" ") : profile ? `@${profile.username}` : "";
+  const whatsappNumber = profile?.phone?.replace(/[^\d]/g, "");
 
-      <section className="mx-auto my-16 max-w-3xl px-6 md:my-20">
+  return (
+    <div className="relative isolate overflow-hidden bg-[#0b0d0c] text-white">
+      {/* Faint grid and the green glow behind the photo. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10"
+        style={{
+          backgroundImage:
+            "linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px)",
+          backgroundSize: "56px 56px",
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute left-1/2 top-0 -z-10 h-[46rem] w-[60rem] -translate-x-1/2"
+        style={{
+          background:
+            "radial-gradient(ellipse at center 40%, rgba(34,197,94,0.20), rgba(34,197,94,0.05) 45%, transparent 70%)",
+        }}
+      />
+
+      <div className="mx-auto max-w-6xl px-6 pb-24 pt-24 md:pt-28">
         {!profile ? (
-          <div className="rounded-2xl border border-white/10 bg-[#0d0d0d] p-8 text-center">
+          <div className="mx-auto max-w-md rounded-2xl border border-white/10 bg-[#101312]/80 p-8 text-center">
             {loadFailed ? (
               <>
                 <p className="text-white/70">We couldn't load your profile.</p>
@@ -268,212 +390,315 @@ const ProfilePage = () => {
             )}
           </div>
         ) : editing && form ? (
-          <form
-            onSubmit={handleSave}
-            className="flex flex-col gap-5 rounded-2xl border border-white/10 bg-[#0d0d0d] p-6 sm:p-8"
-          >
-            <h2 className="text-xl font-medium text-white">Edit Profile</h2>
-
-            <div className="flex flex-wrap items-center gap-5">
-              <Avatar
-                url={form.avatarUrl || null}
-                initials={initialsOf({ fullName: form.fullName, username: form.username || "?" })}
-                size="md"
-              />
-              <div className="flex flex-wrap gap-3">
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept={AVATAR_TYPES.join(",")}
-                  onChange={handleAvatarChange}
-                  className="hidden"
+          <RevealSection>
+            <AccentLine />
+            <h1 className="mt-5 text-3xl font-light md:text-4xl">edit profile</h1>
+            <form
+              onSubmit={handleSave}
+              className="mt-8 flex flex-col gap-5 rounded-2xl border border-white/10 bg-[#101312]/80 p-6 backdrop-blur sm:p-8"
+            >
+              <div className="flex flex-wrap items-center gap-5">
+                <Avatar
+                  url={form.avatarUrl || null}
+                  initials={initialsOf({ fullName: form.fullName, username: form.username || "?" })}
+                  size="md"
                 />
-                <button
-                  type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                  disabled={uploading || saving}
-                  className={secondaryButton}
-                >
-                  {uploading ? "Uploading…" : form.avatarUrl ? "Change Photo" : "Add Photo"}
-                </button>
-                {form.avatarUrl && (
+                <div className="flex flex-wrap gap-3">
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept={AVATAR_TYPES.join(",")}
+                    onChange={handleAvatarChange}
+                    className="hidden"
+                  />
                   <button
                     type="button"
-                    onClick={() => setField("avatarUrl", "")}
+                    onClick={() => fileInputRef.current?.click()}
                     disabled={uploading || saving}
-                    className="px-2 text-sm text-white/60 transition-colors hover:text-white"
+                    className={secondaryButton}
                   >
-                    Remove
+                    {uploading ? "Uploading…" : form.avatarUrl ? "Change Photo" : "Add Photo"}
                   </button>
-                )}
+                  {form.avatarUrl && (
+                    <button
+                      type="button"
+                      onClick={() => setField("avatarUrl", "")}
+                      disabled={uploading || saving}
+                      className="px-2 text-sm text-white/60 transition-colors hover:text-white"
+                    >
+                      Remove
+                    </button>
+                  )}
+                </div>
               </div>
-            </div>
 
-            <div className="grid gap-5 sm:grid-cols-2">
-              <Field label="Username" hint="Required">
-                <input
-                  type="text"
-                  value={form.username}
-                  onChange={(e) => setField("username", e.target.value)}
-                  maxLength={50}
-                  className={inputClasses}
-                />
-              </Field>
-              <Field label="Full Name">
-                <input
-                  type="text"
-                  value={form.fullName}
-                  onChange={(e) => setField("fullName", e.target.value)}
-                  maxLength={100}
-                  autoComplete="name"
-                  className={inputClasses}
-                  placeholder="e.g. Ahmed Hassan"
-                />
-              </Field>
-              <Field label="Phone" hint="Required">
-                <input
-                  type="tel"
-                  aria-required="true"
-                  value={form.phone}
-                  onChange={(e) => setField("phone", e.target.value)}
-                  maxLength={30}
-                  autoComplete="tel"
-                  className={inputClasses}
-                  placeholder="+20 100 000 0000"
-                />
-              </Field>
-              <Field label="Job Title">
-                <input
-                  type="text"
-                  value={form.jobTitle}
-                  onChange={(e) => setField("jobTitle", e.target.value)}
-                  maxLength={100}
-                  autoComplete="organization-title"
-                  className={inputClasses}
-                  placeholder="e.g. Sales Manager"
-                />
-              </Field>
-              <Field label="Location">
-                <input
-                  type="text"
-                  value={form.location}
-                  onChange={(e) => setField("location", e.target.value)}
-                  maxLength={100}
-                  className={inputClasses}
-                  placeholder="e.g. Cairo, Egypt"
-                />
-              </Field>
-              <Field label="Email" hint="Used to sign in">
-                <input
-                  type="email"
-                  value={profile.email}
-                  disabled
-                  className={`${inputClasses} cursor-not-allowed text-white/50`}
-                />
-              </Field>
-            </div>
+              <div className="grid gap-5 sm:grid-cols-2">
+                <Field label="Username" hint="Required">
+                  <input
+                    type="text"
+                    value={form.username}
+                    onChange={(e) => setField("username", e.target.value)}
+                    maxLength={50}
+                    className={inputClasses}
+                  />
+                </Field>
+                <Field label="Full Name">
+                  <input
+                    type="text"
+                    value={form.fullName}
+                    onChange={(e) => setField("fullName", e.target.value)}
+                    maxLength={100}
+                    autoComplete="name"
+                    className={inputClasses}
+                    placeholder="e.g. Ahmed Hassan"
+                  />
+                </Field>
+                <Field label="Phone" hint="Required">
+                  <input
+                    type="tel"
+                    aria-required="true"
+                    value={form.phone}
+                    onChange={(e) => setField("phone", e.target.value)}
+                    maxLength={30}
+                    autoComplete="tel"
+                    className={inputClasses}
+                    placeholder="+20 100 000 0000"
+                  />
+                </Field>
+                <Field label="Job Title">
+                  <input
+                    type="text"
+                    value={form.jobTitle}
+                    onChange={(e) => setField("jobTitle", e.target.value)}
+                    maxLength={100}
+                    autoComplete="organization-title"
+                    className={inputClasses}
+                    placeholder="e.g. Sales Manager"
+                  />
+                </Field>
+                <Field label="Location">
+                  <input
+                    type="text"
+                    value={form.location}
+                    onChange={(e) => setField("location", e.target.value)}
+                    maxLength={100}
+                    className={inputClasses}
+                    placeholder="e.g. Cairo, Egypt"
+                  />
+                </Field>
+                <Field label="Email" hint="Used to sign in">
+                  <input
+                    type="email"
+                    value={profile.email}
+                    disabled
+                    className={`${inputClasses} cursor-not-allowed text-white/50`}
+                  />
+                </Field>
+              </div>
 
-            <Field label="Bio" hint={`${form.bio.length}/${BIO_MAX}`}>
-              <textarea
-                value={form.bio}
-                onChange={(e) => setField("bio", e.target.value)}
-                maxLength={BIO_MAX}
-                rows={4}
-                className={`${inputClasses} resize-y`}
-                placeholder="A few words about you and your role at Sanipure"
-              />
-            </Field>
+              <Field label="Bio" hint={`${form.bio.length}/${BIO_MAX}`}>
+                <textarea
+                  value={form.bio}
+                  onChange={(e) => setField("bio", e.target.value)}
+                  maxLength={BIO_MAX}
+                  rows={4}
+                  className={`${inputClasses} resize-y`}
+                  placeholder="A few words about you and your role at Sanipure"
+                />
+              </Field>
 
-            <div className="mt-2 flex flex-wrap gap-3">
-              <button type="submit" disabled={saving || uploading} className={primaryButton}>
-                {saving ? "Saving…" : "Save Changes"}
-              </button>
-              <button
-                type="button"
-                onClick={cancelEditing}
-                disabled={saving}
-                className={secondaryButton}
-              >
-                Cancel
-              </button>
-            </div>
-          </form>
+              <div className="mt-2 flex flex-wrap gap-3">
+                <button type="submit" disabled={saving || uploading} className={primaryButton}>
+                  {saving ? "Saving…" : "Save Changes"}
+                </button>
+                <button
+                  type="button"
+                  onClick={cancelEditing}
+                  disabled={saving}
+                  className={secondaryButton}
+                >
+                  Cancel
+                </button>
+              </div>
+            </form>
+          </RevealSection>
         ) : (
-          <div className="flex flex-col gap-6">
-            <div className="flex flex-col items-center gap-6 rounded-2xl border border-white/10 bg-[#0d0d0d] p-6 text-center sm:flex-row sm:p-8 sm:text-left">
-              <Avatar url={profile.avatarUrl} initials={initialsOf(profile)} size="lg" />
-              <div className="min-w-0 flex-1">
-                <h2 className="break-words text-2xl font-semibold text-white">
-                  {profile.fullName || profile.username}
-                </h2>
-                <p className="mt-1 text-sm text-white/50">@{profile.username}</p>
-                {(profile.jobTitle || profile.location) && (
-                  <p className="mt-2 text-sm text-white/70">
-                    {[profile.jobTitle, profile.location].filter(Boolean).join(" · ")}
+          <>
+            {/* Top pills */}
+            <nav aria-label="Profile" className="flex flex-wrap items-center justify-between gap-3">
+              <button type="button" onClick={scrollToWishlist} className={pillClasses}>
+                <PillIcon name="heart" />
+                My wishlist
+              </button>
+              <Link to="/products" className={pillClasses}>
+                <PillIcon name="basket" />
+                Browse products
+              </Link>
+              <button type="button" onClick={startEditing} className={pillClasses}>
+                <PillIcon name="check" />
+                Edit profile
+              </button>
+            </nav>
+
+            {/* Hero: title on the left, photo and big name in the middle, bio on the right. */}
+            <section className="mt-12 grid grid-cols-1 items-center gap-10 lg:grid-cols-[1fr_auto_1fr] lg:gap-6">
+              <div className="order-2 text-center lg:order-1 lg:text-left">
+                <AccentLine className="mx-auto lg:mx-0" />
+                <p className="mt-4 text-2xl font-light leading-snug md:text-[1.7rem]">
+                  {profile.jobTitle || <span className="text-white/35">Add your job title</span>}
+                </p>
+                {profile.location && (
+                  <p className="mt-2 flex items-center justify-center gap-1.5 text-sm text-white/50 lg:justify-start">
+                    <Icon name="pin" className="h-3.5 w-3.5 text-green-500" />
+                    {profile.location}
                   </p>
                 )}
               </div>
-              <button type="button" onClick={startEditing} className={secondaryButton}>
-                Edit Profile
-              </button>
-            </div>
 
-            {missing.length > 0 && (
-              <div className="rounded-2xl border border-white/10 bg-[#0d0d0d] p-6 sm:p-8">
-                <div className="flex items-baseline justify-between gap-4">
-                  <p className="font-medium text-white">Complete your profile</p>
-                  <p className="text-sm text-white/60">{completion}%</p>
+              <div className="order-1 flex flex-col items-center lg:order-2">
+                <Avatar url={profile.avatarUrl} initials={initialsOf(profile)} size="hero" />
+                <div className="relative z-10 -mt-20 text-center md:-mt-24">
+                  <p className="text-xs uppercase tracking-[0.6em] text-green-500 md:text-sm">
+                    {overline}
+                  </p>
+                  <h1 className="mt-1 break-words bg-gradient-to-b from-white via-white/90 to-white/40 bg-clip-text font-sans text-7xl font-semibold leading-none tracking-tight text-transparent md:text-[8.5rem]">
+                    {firstName}
+                  </h1>
                 </div>
-                <div
-                  className="mt-3 h-2 overflow-hidden rounded-full bg-white/10"
-                  role="progressbar"
-                  aria-valuenow={completion}
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                  aria-label="Profile completion"
-                >
-                  <div className="h-full rounded-full bg-white" style={{ width: `${completion}%` }} />
-                </div>
-                <p className="mt-3 text-sm text-white/60">
-                  Still missing: {missing.map((f) => f.label).join(", ")}.
-                </p>
-                <button type="button" onClick={startEditing} className={`${primaryButton} mt-5`}>
-                  Complete Profile
-                </button>
               </div>
-            )}
 
-            <div className="rounded-2xl border border-white/10 bg-[#0d0d0d] px-6 py-2 sm:px-8">
-              <dl>
-                <DetailRow label="Full Name" value={profile.fullName} />
-                <DetailRow label="Username" value={profile.username} />
-                <DetailRow label="Email" value={profile.email} />
-                <DetailRow label="Phone" value={profile.phone} />
-                <DetailRow label="Job Title" value={profile.jobTitle} />
-                <DetailRow label="Location" value={profile.location} />
-                <DetailRow
-                  label="Bio"
-                  value={profile.bio && <span className="whitespace-pre-line">{profile.bio}</span>}
-                />
-              </dl>
+              <div className="order-3 text-center text-sm leading-relaxed text-white/85 lg:text-justify">
+                {profile.bio ? (
+                  <p className="whitespace-pre-line">{profile.bio}</p>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={startEditing}
+                    className="text-white/40 underline underline-offset-4 hover:text-white/70"
+                  >
+                    Add a few words about yourself
+                  </button>
+                )}
+              </div>
+            </section>
+
+            {/* Faded facts row, like the tool logos under the name. */}
+            <div className="mt-12 flex flex-wrap items-center justify-center gap-x-10 gap-y-4 text-white/35">
+              {[
+                { icon: "user" as const, text: ROLE_LABELS[profile.role] },
+                { icon: "calendar" as const, text: `Since ${formatDate(profile.createdAt)}` },
+                {
+                  icon: "heart" as const,
+                  text:
+                    wishlist.status === "ready"
+                      ? `${wishlist.items.length} saved`
+                      : "Wishlist",
+                },
+                { icon: "gauge" as const, text: `${completion}% complete` },
+              ].map(({ icon, text }) => (
+                <span key={icon} className="flex items-center gap-2 text-base font-medium md:text-lg">
+                  <Icon name={icon} className="h-5 w-5" />
+                  {text}
+                </span>
+              ))}
             </div>
 
-            <WishlistSection />
-
-            <div className="rounded-2xl border border-white/10 bg-[#0d0d0d] p-6">
-              <p className="text-sm text-white/50">Member since</p>
-              <p className="mt-1 text-lg text-white">
-                {new Date(profile.createdAt).toLocaleDateString(undefined, {
-                  year: "numeric",
-                  month: "long",
-                  day: "numeric",
-                })}
+            {/* Account details */}
+            <RevealSection className="mt-20">
+              <AccentLine />
+              <h2 className="mt-5 max-w-3xl text-3xl font-light leading-tight md:text-4xl">
+                {missing.length > 0
+                  ? "Complete your profile, so our team knows who to reach…"
+                  : `Welcome back, ${firstName}. Your profile is complete.`}
+              </h2>
+              <p className="mt-3 max-w-3xl text-xs leading-relaxed text-white/45">
+                {missing.length > 0
+                  ? `Still missing: ${missing.map((f) => f.label).join(", ")}.`
+                  : "Keep your details up to date so we can get in touch about the products you save."}{" "}
+                Member since {formatDate(profile.createdAt)}.
               </p>
-            </div>
-          </div>
+
+              {missing.length > 0 && (
+                <div className="mt-6 flex max-w-3xl flex-wrap items-center gap-4">
+                  <div
+                    className="h-1.5 min-w-[12rem] flex-1 overflow-hidden rounded-full bg-white/10"
+                    role="progressbar"
+                    aria-valuenow={completion}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-label="Profile completion"
+                  >
+                    <div
+                      className="h-full rounded-full bg-gradient-to-r from-green-700 to-green-400"
+                      style={{ width: `${completion}%` }}
+                    />
+                  </div>
+                  <span className="text-sm text-white/60">{completion}%</span>
+                  <button
+                    type="button"
+                    onClick={startEditing}
+                    className="group flex items-center gap-3 rounded-full border border-green-500/30 bg-[#0f1712] py-1.5 pl-5 pr-1.5 text-sm transition-colors hover:border-green-500/70"
+                  >
+                    Complete Profile
+                    <GreenArrow />
+                  </button>
+                </div>
+              )}
+
+              <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                <DetailCard label="Full Name" value={profile.fullName} />
+                <DetailCard label="Username" value={profile.username} />
+                <DetailCard label="Email" value={profile.email} />
+                <DetailCard label="Phone" value={profile.phone} />
+                <DetailCard label="Job Title" value={profile.jobTitle} />
+                <DetailCard label="Location" value={profile.location} />
+              </div>
+            </RevealSection>
+
+            {/* Wishlist */}
+            <RevealSection className="mt-20 scroll-mt-28">
+              <div id="wishlist" className="scroll-mt-28">
+                <WishlistSection />
+              </div>
+            </RevealSection>
+
+            {/* Contact details */}
+            <RevealSection className="mt-20 flex flex-col items-center">
+              <h2 className="text-2xl font-light">Contact details</h2>
+              <div className="mt-4 flex flex-wrap justify-center gap-1 rounded-2xl border border-green-500/30 bg-[#0f1411]/80 px-3 py-2">
+                <ContactItem
+                  icon="mail"
+                  label="Email"
+                  value={profile.email}
+                  href={`mailto:${profile.email}`}
+                  color="text-red-400"
+                />
+                <ContactItem
+                  icon="phone"
+                  label="Phone"
+                  value={profile.phone}
+                  href={profile.phone ? `tel:${profile.phone.replace(/\s+/g, "")}` : undefined}
+                  color="text-sky-400"
+                />
+                <ContactItem
+                  icon="chat"
+                  label="WhatsApp"
+                  value={profile.phone}
+                  href={whatsappNumber ? `https://wa.me/${whatsappNumber}` : undefined}
+                  color="text-green-500"
+                />
+                <ContactItem
+                  icon="pin"
+                  label="Location"
+                  value={profile.location}
+                  color="text-pink-500"
+                />
+              </div>
+            </RevealSection>
+          </>
         )}
-      </section>
-    </>
+      </div>
+    </div>
   );
 };
 

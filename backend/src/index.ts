@@ -17,6 +17,13 @@ import { getDataEntryTeam, searchVisitors, setUserRole } from "./users";
 import { addToWishlist, getWishlist, removeFromWishlist } from "./wishlist";
 import { getLeads } from "./leads";
 import {
+  createSeries,
+  deleteSeries,
+  getManagedSeries,
+  getSeries,
+  updateSeries,
+} from "./collections";
+import {
   createProduct,
   deleteProduct,
   dismissDeletedProduct,
@@ -201,6 +208,13 @@ app.post("/api/wishlist/:productId", requireAuth, addToWishlist);
 app.delete("/api/wishlist/:productId", requireAuth, removeFromWishlist);
 
 app.get("/api/leads", dataEntry, getLeads);
+
+// Bathroom Collection series added from the dashboard (collections.ts).
+app.get("/api/collections", checkBeforeReuse, getSeries);
+app.get("/api/collections/manage", dataEntry, getManagedSeries);
+app.post("/api/collections", dataEntry, createSeries);
+app.put("/api/collections/:id", dataEntry, updateSeries);
+app.delete("/api/collections/:id", dataEntry, deleteSeries);
 
 app.get("/api/users/data-entry", adminOnly, getDataEntryTeam);
 app.get("/api/users/search", adminOnly, searchVisitors);

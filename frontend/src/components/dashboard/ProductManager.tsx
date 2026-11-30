@@ -30,6 +30,8 @@ const MAX_REQUIRED_ITEM_IMAGES = 4;
 interface ColorSlot {
   name: string;
   code: string;
+  /** Place among the colours as typed, "1" = shown first. */
+  order: string;
   file: File | null;
   preview: string | null;
 }
@@ -255,9 +257,12 @@ const ProductManager = ({
     setProductCode(display.productCode ?? "");
     setDescription(display.description ?? "");
     setColors(
-      (display.colors ?? []).map((color) => ({
+      // Colours are saved sorted by their number, so one saved before numbers
+      // existed shows its current place.
+      (display.colors ?? []).map((color, index) => ({
         name: color.name,
         code: color.code ?? "",
+        order: String(color.order ?? index + 1),
         file: null,
         preview: color.image ?? null,
       }))
@@ -315,9 +320,10 @@ const ProductManager = ({
   const handleColorCountChange = (nextCount: number) => {
     setColors((prev) => {
       if (nextCount <= prev.length) return prev.slice(0, nextCount);
-      const additions = Array.from({ length: nextCount - prev.length }, () => ({
+      const additions = Array.from({ length: nextCount - prev.length }, (_, i) => ({
         name: "",
         code: "",
+        order: String(prev.length + i + 1),
         file: null,
         preview: null,
       }));
@@ -325,7 +331,7 @@ const ProductManager = ({
     });
   };
 
-  const updateColorField = (index: number, field: "name" | "code", value: string) => {
+  const updateColorField = (index: number, field: "name" | "code" | "order", value: string) => {
     setColors((prev) =>
       prev.map((color, i) => (i === index ? { ...color, [field]: value } : color))
     );
@@ -465,11 +471,14 @@ const ProductManager = ({
         // multipart uploads at once turned out to be enough to make one of
         // them fail on an ordinary connection, which surfaced as a generic
         // "Something went wrong" with no indication of which file it was.
-        const resolvedColorsRaw: Array<{ name: string; code?: string; image?: string }> = [];
+        const resolvedColorsRaw: Array<{ name: string; code?: string; image?: string; order?: number }> = [];
         for (const color of colors) {
+          const order = Number(color.order);
           resolvedColorsRaw.push({
             name: color.name.trim(),
             ...(color.code.trim() ? { code: color.code.trim() } : {}),
+            // The server saves the colours sorted by this.
+            ...(color.order.trim() && Number.isInteger(order) && order >= 1 ? { order } : {}),
             image: color.file ? await uploadProductImage(color.file) : color.preview ?? undefined,
           });
         }
@@ -832,7 +841,12 @@ const ProductManager = ({
           </div>
 
           <div className="mt-8">
-            <label className="mb-1 block text-sm text-white/70">Colors</label>
+            <label className="mb-1 block text-sm text-white/70">
+              Colors
+              <span className="ml-2 text-xs text-white/40">
+                (Order: 1 is shown first on the site)
+              </span>
+            </label>
             <select
               value={colors.length}
               onChange={(e) => handleColorCountChange(Number(e.target.value))}
@@ -865,6 +879,17 @@ const ProductManager = ({
                       onChange={(e) => updateColorField(index, "code", e.target.value)}
                       className={`${inputClasses} sm:max-w-[11rem]`}
                       placeholder={`Color ${index + 1} code`}
+                    />
+                    <input
+                      type="number"
+                      min={1}
+                      step={1}
+                      value={color.order}
+                      onChange={(e) => updateColorField(index, "order", e.target.value)}
+                      className={`${inputClasses} sm:max-w-[6rem]`}
+                      placeholder="Order"
+                      aria-label={`Color ${index + 1} order`}
+                      title="Order shown on the site: 1 is first"
                     />
                     <div className="flex shrink-0 items-center gap-3">
                       {color.preview ? (
