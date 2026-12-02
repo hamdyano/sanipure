@@ -9,6 +9,10 @@
 // DB-IP publishes a new file at the start of every month, so run this
 // monthly (e.g. from cron on the 3rd). A running server picks up the new file
 // by itself.
+
+// Must stay the first import: GEOIP_DB_PATH (from ../geo) is read from .env
+// when that file loads, so .env has to be loaded before it, as in index.ts.
+import "dotenv/config";
 import { mkdir, rename, writeFile } from "fs/promises";
 import path from "path";
 import { gunzipSync } from "zlib";
