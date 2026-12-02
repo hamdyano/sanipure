@@ -8,5 +8,5 @@ node_modules
 /uploads/*
 !/uploads/.gitkeep
 
-# MaxMind GeoLite2 database (downloaded by npm run geoip:update; licence forbids sharing it)
+# DB-IP country database (downloaded by npm run geoip:update)
 /geoip/

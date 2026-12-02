@@ -216,10 +216,20 @@ const Footer = () => {
         ))}
       </div>
 
-      <div className="container mx-auto mt-16 border-t border-white/10 px-6 pt-6">
+      <div className="container mx-auto mt-16 flex flex-col gap-2 border-t border-white/10 px-6 pt-6 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-xs text-white/50">
           © {new Date().getFullYear()} Sanipure. All rights reserved.
         </p>
+        {/* Required by the licence (CC BY 4.0) of the free DB-IP database the
+            server uses to find a visitor's country (backend/src/geo.ts). */}
+        <a
+          href="https://db-ip.com"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-xs text-white/50 transition-colors hover:text-white"
+        >
+          IP Geolocation by DB-IP
+        </a>
       </div>
     </footer>
   );
