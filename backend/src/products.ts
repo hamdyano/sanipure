@@ -4,6 +4,7 @@ import { prisma } from "./prisma";
 import type { AuthedRequest } from "./authMiddleware";
 import { createMemoryCache } from "./cache";
 import { deleteUploads, isUploadUrl, saveUpload } from "./storage";
+import { isMarket, visitorMarket, type Market } from "./geo";
 
 type DbProduct = { id: string; name: string } & Record<string, unknown>;
 
@@ -70,8 +71,28 @@ const parseAttributes = (rawAttributes: Record<string, unknown>) => {
     if (image) attributes.image = image;
     else delete attributes.image;
   }
+  // Where the product is sold (see MARKET_CATEGORIES): only the two known
+  // values are kept.
+  if ("market" in attributes && !isMarket(attributes.market)) delete attributes.market;
   return attributes;
 };
+
+// Categories whose products are shown by the visitor's country: each product
+// is marked "egypt" or "international" in the dashboard, visitors in Egypt
+// see the Egypt ones and everyone else the International ones (see
+// visitorMarket in geo.ts). Toilets only for now; other categories show every
+// product to everyone.
+export const MARKET_CATEGORIES = new Set(["toilets"]);
+
+// A product saved before markets existed has none, and counts as Egypt.
+const productMarket = (product: DbProduct): Market =>
+  product.market === "international" ? "international" : "egypt";
+
+/** The products of a category that a visitor in this market may see. */
+export const forMarket = (category: string, products: DbProduct[], market: Market) =>
+  MARKET_CATEGORIES.has(category)
+    ? products.filter((product) => productMarket(product) === market)
+    : products;
 
 // The "For Display" section's shape: full spec-sheet data shown on a
 // product's public detail page, distinct from the top-level filter
@@ -523,7 +544,8 @@ export const getProductById = async (req: Request, res: Response) => {
     const category = String(req.params.category);
     const id = String(req.params.id);
 
-    const products = await getDbProducts(category);
+    // A product for the other market is "not found", the same as in the shop.
+    const products = forMarket(category, await getDbProducts(category), visitorMarket(req));
     const product = products.find((p) => p.id === id);
     if (!product) {
       res.status(404).json({ message: "Product not found" });

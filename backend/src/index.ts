@@ -24,9 +24,11 @@ import {
   updateSeries,
 } from "./collections";
 import {
+  MARKET_CATEGORIES,
   createProduct,
   deleteProduct,
   dismissDeletedProduct,
+  forMarket,
   getDbProducts,
   getMyProducts,
   getProductById,
@@ -37,12 +39,22 @@ import {
   uploadFile,
 } from "./products";
 import { UPLOADS_DIR } from "./storage";
+import { loadGeoip, visitorMarket } from "./geo";
 
 
 
 
 
 const app = express();
+
+// The site sits behind a proxy (Apache, and Docker's network), so the
+// connection comes from the proxy, not the visitor. Trusting proxies on this
+// machine or a private network makes req.ip the visitor's real address, taken
+// from the X-Forwarded-For header the proxy adds — needed to find their
+// country (geo.ts). TRUST_PROXY in .env overrides it: a list of addresses, or
+// a number of proxies in front of the server.
+const trustProxy = process.env.TRUST_PROXY?.trim() || "loopback, linklocal, uniquelocal";
+app.set("trust proxy", /^\d+$/.test(trustProxy) ? Number(trustProxy) : trustProxy);
 
 
 app.use(express.json());
@@ -157,7 +169,10 @@ app.get("/api/products", checkBeforeReuse, async (req, res) => {
     return;
   }
 
-  const dbProducts = await getDbProducts(category);
+  const dbProducts = forMarket(category, await getDbProducts(category), visitorMarket(req));
+  // Different visitors get different products here, so a shared cache (a
+  // proxy or CDN) must never hand one visitor's copy to another.
+  if (MARKET_CATEGORIES.has(category)) res.setHeader("Cache-Control", "private, no-cache");
   res.json({
     category,
     filters: catalog.filters,
@@ -184,7 +199,19 @@ app.post(
   uploadDesignFile
 );
 app.post("/api/products/:category", dataEntry, requireKnownCategory, createProduct);
-app.get("/api/products/:category/:id", requireKnownCategory, checkBeforeReuse, getProductById);
+app.get(
+  "/api/products/:category/:id",
+  requireKnownCategory,
+  checkBeforeReuse,
+  (req: Request, res: Response, next: NextFunction) => {
+    // Shown only to visitors in the product's market (see the list above).
+    if (MARKET_CATEGORIES.has(String(req.params.category))) {
+      res.setHeader("Cache-Control", "private, no-cache");
+    }
+    next();
+  },
+  getProductById
+);
 app.put("/api/products/:category/:id", dataEntry, updateProduct);
 app.delete("/api/products/:category/:id", dataEntry, deleteProduct);
 app.delete("/api/products/:category/:id/history", dataEntry, dismissDeletedProduct);
@@ -254,6 +281,8 @@ app.use((err: unknown, req: Request, res: Response, next: NextFunction) => {
 });
 
 const PORT = process.env.PORT || 7000;
-app.listen(PORT, () => {
-  console.log(`Server is running on port ${PORT}`);
+loadGeoip().finally(() => {
+  app.listen(PORT, () => {
+    console.log(`Server is running on port ${PORT}`);
+  });
 });

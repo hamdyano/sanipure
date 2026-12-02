@@ -7,3 +7,6 @@ node_modules
 # Uploaded product images (dev-only local storage; see note in products.ts)
 /uploads/*
 !/uploads/.gitkeep
+
+# MaxMind GeoLite2 database (downloaded by npm run geoip:update; licence forbids sharing it)
+/geoip/
