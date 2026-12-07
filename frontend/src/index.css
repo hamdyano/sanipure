@@ -5,10 +5,11 @@
    any @import below it past the "must be the first rule in the file"
    point — Lightning CSS then silently drops it, so no font ever loads. */
 @theme {
-  --font-brand: "Fira Sans Condensed", ui-sans-serif, system-ui, sans-serif;
-  /* Design section: classic serif titles with a softer serif accent. */
-  --font-heading: "Cinzel", ui-serif, Georgia, serif;
-  --font-accent: "Cormorant Garamond", ui-serif, Georgia, serif;
+  /* One font for the whole site. Overriding --font-sans makes it the default
+     for every element (Tailwind's preflight puts it on <html>, and form
+     controls inherit it), so nothing falls back to the OS system font. */
+  --font-sans: "Fira Sans Condensed", ui-sans-serif, system-ui, sans-serif;
+  --font-brand: var(--font-sans);
   --color-copper: #d98a3d;
 }
 

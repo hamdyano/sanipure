@@ -13,7 +13,7 @@ const baseStyle = {
 
 export const showSuccessToast = (message: string) =>
   toast.success(message, {
-    duration: 4000,
+    duration: 2000,
     style: {
       ...baseStyle,
       background: "#052e1f",
@@ -28,7 +28,7 @@ export const showSuccessToast = (message: string) =>
 
 export const showErrorToast = (message: string) =>
   toast.error(message, {
-    duration: 5000,
+    duration: 3000,
     style: {
       ...baseStyle,
       background: "#2c0b0e",

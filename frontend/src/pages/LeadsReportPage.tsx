@@ -46,7 +46,6 @@ const latestSave = (lead: Lead) =>
 const DATE_PRESETS:{ label: string; range: () => { from: string; to: string } }[] = [
   { label: "Today", range: () => ({ from: daysAgo(0), to: daysAgo(0) }) },
   { label: "Last 7 days", range: () => ({ from: daysAgo(6), to: daysAgo(0) }) },
-  { label: "All time", range: () => ({ from: "", to: "" }) },
 ];
 
 const dateInput =

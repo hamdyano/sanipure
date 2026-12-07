@@ -9,8 +9,6 @@ import accessoriesImage from "../assets/categories photos/Accessories photo.jpg"
 import publicBathroomsImage from "../assets/categories photos/Public Bathrooms photo.jpg";
 import bathroomCollectionImage from "../assets/categories photos/Bathroom collection photo.jpg";
 import concealedFlushTankImage from "../assets/categories photos/7th category.jpg";
-import heroImage from "../assets/products page photos/hero section.jpg";
-import { HERO_FADE_LAYER_RAISED } from "../lib/heroFade";
 
 interface Category {
   name: string;
@@ -152,20 +150,8 @@ const ProductsPage = () => {
 
   return (
     <div className="isolate flow-root overflow-clip bg-black">
-      <section className="relative flex min-h-[60vh] w-full items-center justify-center md:min-h-[70vh]">
-        {/* The photo runs on past the bottom of the hero and fades out over the
-            top of the category cards. It sits at -z-10 so the cards draw on top
-            of it (the wrapper above is `isolate` + `overflow-clip` for this). */}
-        <div className={HERO_FADE_LAYER_RAISED}>
-          <img
-            src={heroImage}
-            alt="Luxury bathroom with a freestanding bathtub, marble washbasin counter and wall-hung toilet"
-            className="h-full w-full object-cover"
-          />
-          <div className="absolute inset-0 bg-black/55" />
-        </div>
-
-        <RevealSection className="relative z-10 px-6 text-center">
+      <section className="w-full pt-16 md:pt-20">
+        <RevealSection className="px-6 text-center">
           <h1 className="text-4xl font-semibold text-white md:text-5xl">
             Products
           </h1>
@@ -176,7 +162,7 @@ const ProductsPage = () => {
         </RevealSection>
       </section>
 
-      <section className="mx-auto my-16 grid max-w-6xl grid-cols-1 gap-6 px-6 md:my-20 md:grid-cols-2 md:gap-8 lg:px-10">
+      <section className="mx-auto my-16 grid max-w-[1600px] grid-cols-1 gap-6 px-6 md:my-20 md:grid-cols-2 md:gap-8 lg:px-10">
         {categories.map((category, index) => {
           const isRightColumn = index % 2 === 1;
           return (
@@ -190,7 +176,7 @@ const ProductsPage = () => {
               <DirectionalReveal
                 direction="up"
                 delay={(index % 2) * 0.1}
-                className="group relative h-64 overflow-hidden rounded-2xl sm:h-72"
+                className="group relative h-96 overflow-hidden rounded-2xl sm:h-[30rem] lg:h-[36rem]"
               >
                 <img
                   src={category.image}
@@ -200,8 +186,8 @@ const ProductsPage = () => {
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/45 to-black/35" />
 
                 <div
-                  className={`absolute top-5 flex h-12 w-12 items-center justify-center rounded-full border-2 border-white/80 text-white/90 ${
-                    isRightColumn ? "right-5" : "left-5"
+                  className={`absolute top-6 flex h-14 w-14 items-center justify-center rounded-full border-2 border-white/80 text-white/90 ${
+                    isRightColumn ? "right-6" : "left-6"
                   }`}
                 >
                   <svg
@@ -211,26 +197,26 @@ const ProductsPage = () => {
                     strokeWidth={1.5}
                     strokeLinecap="round"
                     strokeLinejoin="round"
-                    className="h-6 w-6"
+                    className="h-7 w-7"
                     aria-hidden
                   >
                     {categoryIcons[category.slug]}
                   </svg>
                 </div>
 
-                <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-5 sm:p-6">
+                <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-6 sm:p-8">
                   <div className="min-w-0">
-                    <h2 className="font-brand text-3xl font-bold text-white md:text-4xl">
+                    <h2 className="font-brand text-4xl font-bold text-white md:text-5xl">
                       {category.headline}
                     </h2>
-                    <p className="mt-2 max-w-xs text-xs leading-snug text-white/80 sm:text-sm">
+                    <p className="mt-3 max-w-md text-sm leading-snug text-white/80 sm:text-base">
                       {category.description}
                     </p>
                   </div>
                   {category.shopPath && (
                     <Link
                       to={category.shopPath}
-                      className="shrink-0 rounded-md bg-white/85 px-5 py-1.5 font-brand text-base font-semibold text-black transition-colors hover:bg-white"
+                      className="shrink-0 rounded-md bg-white/85 px-6 py-2 font-brand text-lg font-semibold text-black transition-colors hover:bg-white"
                     >
                       See More
                     </Link>
