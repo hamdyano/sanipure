@@ -1,11 +1,9 @@
-import { useState, type FormEvent, type ReactNode } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useState, type FormEvent } from "react";
+import { useSearchParams } from "react-router-dom";
 import RevealSection from "../components/shared/RevealSection";
 import { showErrorToast, showSuccessToast } from "../lib/toast";
 import { HERO_FADE_LAYER_RAISED, HERO_FADE_PAGE } from "../lib/heroFade";
 import heroImage from "../assets/who we are photos/Factory 1.png";
-// Arkan 205 — same photo as on the Projects page.
-import projectImage from "../assets/projects photos/project 3.JPG";
 
 const CONTACT_EMAIL = "info@sanipure-eg.com";
 
@@ -21,63 +19,22 @@ const locations = {
   },
 } as const;
 
-const iconProps = {
-  viewBox: "0 0 24 24",
-  fill: "none",
-  stroke: "currentColor",
-  strokeWidth: 1.5,
-  strokeLinecap: "round" as const,
-  strokeLinejoin: "round" as const,
-  className: "h-8 w-8",
-  "aria-hidden": true,
-};
-
-const contactItems: { title: string; detail: string; href: string; external?: boolean; icon: ReactNode }[] = [
+// The details column beside the form: a heading, then one or more links.
+const contactInfo: { title: string; links: { text: string; href: string; external?: boolean }[] }[] = [
   {
-    title: "Hotline",
-    detail: "15684",
-    href: "tel:15684",
-    icon: (
-      <svg {...iconProps}>
-        <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" />
-      </svg>
-    ),
+    title: "Email Us",
+    links: [{ text: CONTACT_EMAIL, href: `mailto:${CONTACT_EMAIL}` }],
   },
   {
-    title: "Email Address",
-    detail: CONTACT_EMAIL,
-    href: `mailto:${CONTACT_EMAIL}`,
-    icon: (
-      <svg {...iconProps}>
-        <rect x="3" y="5" width="18" height="14" rx="2" />
-        <path d="m3 7 9 6 9-6" />
-      </svg>
-    ),
+    title: "Phone Us",
+    links: [{ text: "Hotline 15684", href: "tel:15684" }],
   },
   {
-    title: "Head Quarters",
-    detail: "Sanipure HQ · View on map",
-    href: locations.hq.mapsUrl,
-    external: true,
-    icon: (
-      <svg {...iconProps}>
-        <path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16" />
-        <path d="M15 9h4a1 1 0 0 1 1 1v11" />
-        <path d="M3 21h18M8 8h3M8 12h3M8 16h3" />
-      </svg>
-    ),
-  },
-  {
-    title: "Factory",
-    detail: "10th of Ramadan – Badr Road",
-    href: locations.factory.mapsUrl,
-    external: true,
-    icon: (
-      <svg {...iconProps}>
-        <path d="M3 21V11l5 3V11l5 3V5h4l1 9h3v7z" />
-        <path d="M3 21h18" />
-      </svg>
-    ),
+    title: "Visit Us",
+    links: [
+      { text: "Head Quarters", href: locations.hq.mapsUrl, external: true },
+      { text: "Factory, 10th of Ramadan – Badr Road", href: locations.factory.mapsUrl, external: true },
+    ],
   },
 ];
 
@@ -95,9 +52,6 @@ const formFields = [
   { name: "date", label: "Date", type: "date" },
   { name: "subject", label: "Subject", type: "text", wide: true },
 ] as const;
-// Thin outlined lettering for the small labels above headings, as in the design.
-const outlinedLabel =
-  "font-brand text-lg font-bold text-transparent [-webkit-text-stroke:1px_rgba(255,255,255,0.7)] md:text-xl";
 
 const FindUsPage = () => {
   // Links like the Resources page's "Request a Catalog" pass ?subject= to
@@ -167,8 +121,31 @@ const FindUsPage = () => {
         </RevealSection>
       </section>
 
-      {/* Form + contact details */}
-      <section className="mx-auto grid max-w-6xl grid-cols-1 gap-12 px-6 py-14 md:grid-cols-2 md:py-20 lg:gap-16">
+      {/* Contact details + form, as in the design: the details on the left,
+          the form on the right, then a rule above the footer. */}
+      <section className="mx-auto grid max-w-6xl grid-cols-1 gap-14 px-6 py-16 md:grid-cols-2 md:py-24 lg:gap-20">
+        <RevealSection className="flex flex-col gap-12 md:gap-24 md:pl-6 md:pt-1">
+          {contactInfo.map((item) => (
+            <div key={item.title}>
+              <h2 className="font-brand text-2xl font-bold uppercase text-white md:text-3xl">
+                {item.title}
+              </h2>
+              <div className="mt-4 flex flex-col gap-2 md:mt-6">
+                {item.links.map((link) => (
+                  <a
+                    key={link.text}
+                    href={link.href}
+                    {...(link.external ? { target: "_blank", rel: "noreferrer" } : {})}
+                    className="w-fit break-words font-brand text-xl font-semibold text-white transition-colors hover:text-white/70 md:text-[1.7rem] md:leading-tight"
+                  >
+                    {link.text}
+                  </a>
+                ))}
+              </div>
+            </div>
+          ))}
+        </RevealSection>
+
         <RevealSection>
           <h2 className="font-brand text-3xl font-semibold uppercase text-white md:text-4xl">
             Let's <span className="text-white/75">Work</span> Together
@@ -212,54 +189,11 @@ const FindUsPage = () => {
             </button>
           </form>
         </RevealSection>
-
-        <RevealSection className="flex flex-col">
-          <p className="text-sm leading-relaxed text-white/80">
-            Whether you're choosing products for your home, planning a hotel or commercial project,
-            or need after-sales support, our team is here to help. Call our hotline, send us an
-            email, or visit our head quarters or factory.
-          </p>
-
-          <div className="mt-8 grid grid-cols-2 gap-x-6 gap-y-9">
-            {contactItems.map((item) => (
-              <a
-                key={item.title}
-                href={item.href}
-                {...(item.external ? { target: "_blank", rel: "noreferrer" } : {})}
-                className="group flex flex-col items-center text-center text-white"
-              >
-                <span className="transition-transform group-hover:-translate-y-0.5">{item.icon}</span>
-                <span className="mt-3 font-brand text-base font-semibold">{item.title}</span>
-                <span className="mt-1 break-all text-xs text-white/70 transition-colors group-hover:text-white sm:text-sm">
-                  {item.detail}
-                </span>
-              </a>
-            ))}
-          </div>
-        </RevealSection>
       </section>
 
-      {/* Call to action */}
-      <section className="px-6 pb-24 md:pb-32">
-        <RevealSection className="relative mx-auto flex h-[300px] max-w-6xl items-center justify-center overflow-hidden md:h-[360px]">
-          <img src={projectImage} alt="" className="absolute inset-0 h-full w-full object-cover" />
-          <div className="absolute inset-0 bg-black/65" />
-          <div className="relative px-6 text-center">
-            <p className={outlinedLabel}>Work With Us</p>
-            <h2 className="mt-1 font-brand text-3xl font-semibold leading-tight text-white md:text-5xl">
-              Planning A Project?
-              <br />
-              Let's Build It Together
-            </h2>
-            <Link
-              to="/projects"
-              className="mt-7 inline-block rounded-full bg-white px-7 py-3 text-sm font-medium text-black transition-colors hover:bg-white/85"
-            >
-              View Our Projects
-            </Link>
-          </div>
-        </RevealSection>
-      </section>
+      <div className="mx-auto max-w-7xl px-6">
+        <hr className="border-white/60" />
+      </div>
     </div>
   );
 };

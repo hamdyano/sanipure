@@ -89,6 +89,30 @@ const SETS: Record<string, SeedSet> = {
     ],
   },
 
+  // Placeholder photos (simple renders) — meant to be swapped for real
+  // product photos from the dashboard.
+  "concealed-flush-tank": {
+    folder: "concealed flush tank shop photos",
+    products: [
+      {
+        name: "Flush Tank",
+        attributes: { type: "Flush Tank" },
+        file: "Flush Tank.png",
+        gallery: ["wall hung frame.jpg"],
+        description:
+          "A concealed cistern on a steel installation frame, built into the wall so the tank and pipework stay out of sight for a clean, open bathroom. The frame carries the wall-hung toilet on two mounting bolts, and the service opening at the front stays reachable behind the actuator.",
+      },
+      {
+        name: "Actuator",
+        attributes: { type: "Actuator", color: "White", shape: "Square" },
+        file: "Actuator.png",
+        gallery: ["low height frame.jpg"],
+        description:
+          "The dual-flush plate on the wall in front of the concealed tank: a small button for a short flush and a large one for a full flush. Pick the color and shape that finish your bathroom.",
+      },
+    ],
+  },
+
   "public-bathrooms": {
     folder: "Public Bathroom images",
     products: [

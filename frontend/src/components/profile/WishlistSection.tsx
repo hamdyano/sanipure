@@ -13,11 +13,11 @@ const productImage = (item: WishlistEntry, fallback?: string) => {
   );
 };
 
-/** The green circle with an arrow at the end of each card. */
+/** The orange circle with an arrow at the end of each card. */
 export const GreenArrow = () => (
   <span
     aria-hidden="true"
-    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-green-600 text-white transition-transform group-hover:translate-x-0.5"
+    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sani-500 text-black transition-transform group-hover:translate-x-0.5"
   >
     <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={3}>
       <path d="m9 6 6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
@@ -31,7 +31,7 @@ const WishlistSection = () => {
 
   return (
     <div>
-      <span className="block h-px w-36 bg-gradient-to-r from-green-500/80 to-transparent" />
+      <span className="block h-px w-36 bg-gradient-to-r from-sani-500/80 to-transparent" />
       <div className="mt-5 flex items-baseline justify-between gap-4">
         <h2 className="text-3xl font-light text-white md:text-4xl">my wishlist</h2>
         {status === "ready" && items.length > 0 && (
@@ -47,7 +47,7 @@ const WishlistSection = () => {
           <button
             type="button"
             onClick={reloadWishlist}
-            className="mt-3 text-sm text-green-400 underline underline-offset-4 hover:text-green-300"
+            className="mt-3 text-sm text-sani-400 underline underline-offset-4 hover:text-sani-300"
           >
             Try again
           </button>
@@ -61,7 +61,7 @@ const WishlistSection = () => {
           </p>
           <Link
             to="/products"
-            className="group mt-5 inline-flex items-center gap-3 rounded-full border border-green-500/30 bg-[#0f1712] py-1.5 pl-5 pr-1.5 text-sm text-white transition-colors hover:border-green-500/70"
+            className="group mt-5 inline-flex items-center gap-3 rounded-full border border-sani-500/30 bg-[#17120c] py-1.5 pl-5 pr-1.5 text-sm text-white transition-colors hover:border-sani-500/70"
           >
             Browse Products
             <GreenArrow />
@@ -76,7 +76,7 @@ const WishlistSection = () => {
               <li key={item.id} className="relative">
                 <Link
                   to={productPagePath(item.category, item.id)}
-                  className="group flex items-center gap-4 overflow-hidden rounded-lg border border-white/15 bg-[#101312] pr-3 transition-colors hover:border-green-500/50"
+                  className="group flex items-center gap-4 overflow-hidden rounded-lg border border-white/15 bg-[#13110f] pr-3 transition-colors hover:border-sani-500/50"
                 >
                   <div className="relative h-20 w-28 shrink-0 bg-white/5">
                     {image ? (
@@ -91,7 +91,7 @@ const WishlistSection = () => {
                       </span>
                     )}
                     {/* The photo fades into the card, like the reference design. */}
-                    <span className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-r from-transparent to-[#101312]" />
+                    <span className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-r from-transparent to-[#13110f]" />
                   </div>
                   <div className="min-w-0 flex-1">
                     <p

@@ -11,6 +11,14 @@
   --font-sans: "Fira Sans Condensed", ui-sans-serif, system-ui, sans-serif;
   --font-brand: var(--font-sans);
   --color-copper: #d98a3d;
+  /* Sanipure orange (#f7941d = 500) with lighter/darker steps for hovers,
+     gradients and tints. Used as the accent on the profile page. */
+  --color-sani-300: #fbbd6e;
+  --color-sani-400: #f9a640;
+  --color-sani-500: #f7941d;
+  --color-sani-600: #e07f0a;
+  --color-sani-700: #b8680a;
+  --color-sani-900: #5a3205;
 }
 
 /* Slow push-in on the Design section background while a slide is showing. */

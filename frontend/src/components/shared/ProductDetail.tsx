@@ -44,13 +44,14 @@ const productImage = (product: Product) => {
  * bands behind the item grids, like the reference design. The PNG is dark
  * stripes on transparency, so it's used as a mask over a faint white fill:
  * the stripes come out light on the black page, and their strength is just
- * the fill's opacity. It spans the full screen width, stretched a little
- * taller than the file so the bands run through both item sections.
+ * the fill's opacity. It's kept narrower than the screen (centred, capped
+ * at the content width) and stretched a little taller than the file so the
+ * bands run behind the item sections.
  */
 const BackgroundPattern = () => (
   <div
     aria-hidden
-    className="pointer-events-none absolute left-1/2 top-24 -z-10 aspect-[3902/1456] w-screen -translate-x-1/2 bg-white/[0.08]"
+    className="pointer-events-none absolute left-1/2 top-24 -z-10 aspect-[3902/1456] w-[85vw] max-w-5xl -translate-x-1/2 bg-white/[0.08]"
     style={{
       maskImage: `url("${backgroundPattern}")`,
       WebkitMaskImage: `url("${backgroundPattern}")`,

@@ -21,17 +21,17 @@ import {
   showUnexpectedErrorToast,
 } from "../lib/toast";
 
-// Dark page with a faint grid, a green glow behind the photo, thin green lines
-// over each section's title, and green circle accents on buttons and cards.
+// Dark page with a faint grid, an orange glow behind the photo, thin orange lines
+// over each section's title, and orange circle accents on buttons and cards.
 
 const inputClasses =
-  "w-full rounded-lg border border-white/15 bg-[#0b0d0c] px-4 py-3 text-sm text-white placeholder-white/35 outline-none transition-colors focus:border-green-500";
+  "w-full rounded-lg border border-white/15 bg-[#0d0c0b] px-4 py-3 text-sm text-white placeholder-white/35 outline-none transition-colors focus:border-sani-500";
 
 const primaryButton =
-  "rounded-full bg-green-600 px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-green-500 disabled:cursor-not-allowed disabled:opacity-60";
+  "rounded-full bg-sani-500 px-6 py-3 text-sm font-medium text-black transition-colors hover:bg-sani-400 disabled:cursor-not-allowed disabled:opacity-60";
 
 const secondaryButton =
-  "rounded-full border border-green-500/30 bg-[#0f1712] px-6 py-3 text-sm font-medium text-white transition-colors hover:border-green-500/70 disabled:cursor-not-allowed disabled:opacity-60";
+  "rounded-full border border-sani-500/30 bg-[#17120c] px-6 py-3 text-sm font-medium text-white transition-colors hover:border-sani-500/70 disabled:cursor-not-allowed disabled:opacity-60";
 
 const BIO_MAX = 500;
 const AVATAR_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/avif"];
@@ -96,7 +96,7 @@ const formatDate = (iso: string) =>
 const AccentLine = ({ className = "" }: { className?: string }) => (
   <span
     aria-hidden="true"
-    className={`block h-px w-36 bg-gradient-to-r from-green-500/80 to-transparent ${className}`}
+    className={`block h-px w-36 bg-gradient-to-r from-sani-500/80 to-transparent ${className}`}
   />
 );
 
@@ -130,12 +130,12 @@ const Icon = ({ name, className = "h-4 w-4" }: { name: keyof typeof iconPaths; c
   </svg>
 );
 
-// A pill like "See my work": green circle with an icon, then the label.
+// A pill like "See my work": orange circle with an icon, then the label.
 const pillClasses =
-  "flex items-center gap-2.5 rounded-full border border-green-500/30 bg-[#0f1712]/80 py-1.5 pl-1.5 pr-5 text-sm text-white backdrop-blur transition-colors hover:border-green-500/70 md:text-base";
+  "flex items-center gap-2.5 rounded-full border border-sani-500/30 bg-[#17120c]/80 py-1.5 pl-1.5 pr-5 text-sm text-white backdrop-blur transition-colors hover:border-sani-500/70 md:text-base";
 
 const PillIcon = ({ name }: { name: keyof typeof iconPaths }) => (
-  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-green-600 text-white">
+  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-sani-500 text-black">
     <Icon name={name} />
   </span>
 );
@@ -151,18 +151,18 @@ const Avatar = ({ url, initials, size }: { url: string | null; initials: string;
     ) : (
       <div
         aria-hidden="true"
-        className="flex h-64 w-64 items-center justify-center rounded-full bg-gradient-to-b from-green-900/60 to-transparent pb-16 text-7xl font-light text-white/80 md:h-80 md:w-80"
+        className="flex h-64 w-64 items-center justify-center rounded-full bg-gradient-to-b from-sani-900/60 to-transparent pb-16 text-7xl font-light text-white/80 md:h-80 md:w-80"
       >
         {initials}
       </div>
     );
   }
   return url ? (
-    <img src={url} alt="" className="h-20 w-20 shrink-0 rounded-full border border-green-500/30 object-cover" />
+    <img src={url} alt="" className="h-20 w-20 shrink-0 rounded-full border border-sani-500/30 object-cover" />
   ) : (
     <div
       aria-hidden="true"
-      className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full border border-green-500/30 bg-green-900/30 text-xl font-semibold text-white"
+      className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full border border-sani-500/30 bg-sani-900/30 text-xl font-semibold text-white"
     >
       {initials}
     </div>
@@ -181,7 +181,7 @@ const Field = ({ label, hint, children }: { label: string; hint?: ReactNode; chi
 
 // One detail in the account grid: tiny label, value, or "Not added yet".
 const DetailCard = ({ label, value }: { label: string; value: string | null }) => (
-  <div className="rounded-lg border border-white/10 bg-[#101312]/80 px-5 py-4">
+  <div className="rounded-lg border border-white/10 bg-[#13110f]/80 px-5 py-4">
     <p className="text-[11px] uppercase tracking-[0.15em] text-white/40">{label}</p>
     <p className={`mt-1.5 break-words text-sm ${value ? "text-white" : "text-white/30"}`}>
       {value || "Not added yet"}
@@ -355,8 +355,8 @@ const ProfilePage = () => {
   const whatsappNumber = profile?.phone?.replace(/[^\d]/g, "");
 
   return (
-    <div className="relative isolate overflow-hidden bg-[#0b0d0c] text-white">
-      {/* Faint grid and the green glow behind the photo. */}
+    <div className="relative isolate overflow-hidden bg-[#0d0c0b] text-white">
+      {/* Faint grid and the orange glow behind the photo. */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 -z-10"
@@ -371,13 +371,13 @@ const ProfilePage = () => {
         className="pointer-events-none absolute left-1/2 top-0 -z-10 h-[46rem] w-[60rem] -translate-x-1/2"
         style={{
           background:
-            "radial-gradient(ellipse at center 40%, rgba(34,197,94,0.20), rgba(34,197,94,0.05) 45%, transparent 70%)",
+            "radial-gradient(ellipse at center 40%, rgba(247,148,29,0.20), rgba(247,148,29,0.05) 45%, transparent 70%)",
         }}
       />
 
       <div className="mx-auto max-w-6xl px-6 pb-24 pt-24 md:pt-28">
         {!profile ? (
-          <div className="mx-auto max-w-md rounded-2xl border border-white/10 bg-[#101312]/80 p-8 text-center">
+          <div className="mx-auto max-w-md rounded-2xl border border-white/10 bg-[#13110f]/80 p-8 text-center">
             {loadFailed ? (
               <>
                 <p className="text-white/70">We couldn't load your profile.</p>
@@ -395,7 +395,7 @@ const ProfilePage = () => {
             <h1 className="mt-5 text-3xl font-light md:text-4xl">edit profile</h1>
             <form
               onSubmit={handleSave}
-              className="mt-8 flex flex-col gap-5 rounded-2xl border border-white/10 bg-[#101312]/80 p-6 backdrop-blur sm:p-8"
+              className="mt-8 flex flex-col gap-5 rounded-2xl border border-white/10 bg-[#13110f]/80 p-6 backdrop-blur sm:p-8"
             >
               <div className="flex flex-wrap items-center gap-5">
                 <Avatar
@@ -549,7 +549,7 @@ const ProfilePage = () => {
                 </p>
                 {profile.location && (
                   <p className="mt-2 flex items-center justify-center gap-1.5 text-sm text-white/50 lg:justify-start">
-                    <Icon name="pin" className="h-3.5 w-3.5 text-green-500" />
+                    <Icon name="pin" className="h-3.5 w-3.5 text-sani-500" />
                     {profile.location}
                   </p>
                 )}
@@ -558,7 +558,7 @@ const ProfilePage = () => {
               <div className="order-1 flex flex-col items-center lg:order-2">
                 <Avatar url={profile.avatarUrl} initials={initialsOf(profile)} size="hero" />
                 <div className="relative z-10 -mt-20 text-center md:-mt-24">
-                  <p className="text-xs uppercase tracking-[0.6em] text-green-500 md:text-sm">
+                  <p className="text-xs uppercase tracking-[0.6em] text-sani-500 md:text-sm">
                     {overline}
                   </p>
                   <h1 className="mt-1 break-words bg-gradient-to-b from-white via-white/90 to-white/40 bg-clip-text font-sans text-7xl font-semibold leading-none tracking-tight text-transparent md:text-[8.5rem]">
@@ -629,7 +629,7 @@ const ProfilePage = () => {
                     aria-label="Profile completion"
                   >
                     <div
-                      className="h-full rounded-full bg-gradient-to-r from-green-700 to-green-400"
+                      className="h-full rounded-full bg-gradient-to-r from-sani-700 to-sani-400"
                       style={{ width: `${completion}%` }}
                     />
                   </div>
@@ -637,7 +637,7 @@ const ProfilePage = () => {
                   <button
                     type="button"
                     onClick={startEditing}
-                    className="group flex items-center gap-3 rounded-full border border-green-500/30 bg-[#0f1712] py-1.5 pl-5 pr-1.5 text-sm transition-colors hover:border-green-500/70"
+                    className="group flex items-center gap-3 rounded-full border border-sani-500/30 bg-[#17120c] py-1.5 pl-5 pr-1.5 text-sm transition-colors hover:border-sani-500/70"
                   >
                     Complete Profile
                     <GreenArrow />
@@ -665,7 +665,7 @@ const ProfilePage = () => {
             {/* Contact details */}
             <RevealSection className="mt-20 flex flex-col items-center">
               <h2 className="text-2xl font-light">Contact details</h2>
-              <div className="mt-4 flex flex-wrap justify-center gap-1 rounded-2xl border border-green-500/30 bg-[#0f1411]/80 px-3 py-2">
+              <div className="mt-4 flex flex-wrap justify-center gap-1 rounded-2xl border border-sani-500/30 bg-[#16110b]/80 px-3 py-2">
                 <ContactItem
                   icon="mail"
                   label="Email"

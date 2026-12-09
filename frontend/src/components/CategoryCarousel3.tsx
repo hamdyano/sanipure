@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState, type PointerEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type PointerEvent } from "react";
 import { Link } from "react-router-dom";
 import { AnimatePresence, MotionConfig, motion, useInView, type Variants } from "motion/react";
 import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion";
@@ -94,6 +94,22 @@ const CategoryCarousel3 = () => {
     slideKey: slide.index,
     advance,
   });
+
+  // On phones the tabs scroll sideways and only the first few fit, so keep
+  // the current category's tab centred in view as the slides change (also
+  // when they change on their own). Only the tab row scrolls, never the page.
+  const tabListRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const list = tabListRef.current;
+    const tab = list?.children[slide.index] as HTMLElement | undefined;
+    if (!list || !tab || list.scrollWidth <= list.clientWidth) return;
+    const listBox = list.getBoundingClientRect();
+    const tabBox = tab.getBoundingClientRect();
+    list.scrollTo({
+      left: list.scrollLeft + tabBox.left - listBox.left - (listBox.width - tabBox.width) / 2,
+      behavior: prefersReducedMotion ? "auto" : "smooth",
+    });
+  }, [slide.index, prefersReducedMotion]);
 
   const goTo = (index: number, direction: number) => {
     markStarted();
@@ -196,7 +212,8 @@ const CategoryCarousel3 = () => {
           {/* Top bar: section name and one tab per category. Seven tabs are
               too many to fit beside the heading, so they get their own row
               under it: spread across the frame on wide screens, wrapping on
-              tablets, scrolling sideways on phones. */}
+              tablets, scrolling sideways on phones (with the scrollbar
+              hidden: the row follows the slides, and can still be swiped). */}
           <div className="mb-4 flex flex-col gap-3 md:mb-5">
             <h2
               id="category-carousel-3-heading"
@@ -205,7 +222,8 @@ const CategoryCarousel3 = () => {
               Our Categories
             </h2>
             <div
-              className="-mx-4 flex gap-5 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:gap-x-6 md:gap-y-2 md:overflow-visible md:px-0 xl:justify-between"
+              ref={tabListRef}
+              className="-mx-4 flex gap-5 overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:flex-wrap md:gap-x-6 md:gap-y-2 md:overflow-visible md:px-0 xl:justify-between"
               role="tablist"
             >
               {items.map((entry, i) => (
