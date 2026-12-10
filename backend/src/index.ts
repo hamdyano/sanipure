@@ -24,7 +24,6 @@ import {
   updateSeries,
 } from "./collections";
 import {
-  MARKET_CATEGORIES,
   createProduct,
   deleteProduct,
   dismissDeletedProduct,
@@ -82,6 +81,23 @@ app.use(
 );
 // A missing file is a plain 404, not the React app's index.html.
 app.use("/assets", (req, res) => {
+  res.status(404).end();
+});
+
+// The PDFs on Resources > Catalogs (frontend/public/catalogs). Sent "inline"
+// so "Open" shows the PDF in the browser's own viewer (the "Download" link
+// saves it instead); a missing one is a plain 404, never the site's page.
+app.use(
+  "/catalogs",
+  express.static(path.join(FRONTEND_DIST, "catalogs"), {
+    maxAge: "1d",
+    setHeaders: (res, filePath) => {
+      res.setHeader("Content-Disposition", `inline; filename="${path.basename(filePath)}"`);
+      res.setHeader("X-Content-Type-Options", "nosniff");
+    },
+  })
+);
+app.use("/catalogs", (req, res) => {
   res.status(404).end();
 });
 
@@ -170,9 +186,9 @@ app.get("/api/products", checkBeforeReuse, async (req, res) => {
   }
 
   const dbProducts = forMarket(category, await getDbProducts(category), visitorMarket(req));
-  // Different visitors get different products here, so a shared cache (a
-  // proxy or CDN) must never hand one visitor's copy to another.
-  if (MARKET_CATEGORIES.has(category)) res.setHeader("Cache-Control", "private, no-cache");
+  // Different visitors get different products here (by their country), so a
+  // shared cache (a proxy or CDN) must never hand one visitor's copy to another.
+  res.setHeader("Cache-Control", "private, no-cache");
   res.json({
     category,
     filters: catalog.filters,
@@ -205,9 +221,7 @@ app.get(
   checkBeforeReuse,
   (req: Request, res: Response, next: NextFunction) => {
     // Shown only to visitors in the product's market (see the list above).
-    if (MARKET_CATEGORIES.has(String(req.params.category))) {
-      res.setHeader("Cache-Control", "private, no-cache");
-    }
+    res.setHeader("Cache-Control", "private, no-cache");
     next();
   },
   getProductById

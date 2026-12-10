@@ -29,6 +29,7 @@ import ProjectsPage from "./pages/ProjectsPage";
 import NewsPage from "./pages/NewsPage";
 import NewsArticlePage from "./pages/NewsArticlePage";
 import ResourcesPage from "./pages/ResourcesPage";
+import CatalogsPage from "./pages/CatalogsPage";
 import FindUsPage from "./pages/FindUsPage";
 import AdminPage from "./pages/AdminPage";
 import DashboardPage from "./pages/DashboardPage";
@@ -230,6 +231,14 @@ const App = () => {
           element={
             <Layout>
               <ResourcesPage />
+            </Layout>
+          }
+        />
+        <Route
+          path="/resources/catalogs"
+          element={
+            <Layout>
+              <CatalogsPage />
             </Layout>
           }
         />

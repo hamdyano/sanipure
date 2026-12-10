@@ -87,8 +87,20 @@ export const visitorCountry = (req: Request): string | undefined => {
 // Where a product is sold, chosen in the dashboard.
 export type Market = "egypt" | "international";
 
+export const MARKETS: readonly Market[] = ["egypt", "international"];
+
 export const isMarket = (value: unknown): value is Market =>
   value === "egypt" || value === "international";
+
+/**
+ * The markets a product's saved "market" attribute names: a list (one or
+ * both markets), or a single market as products saved before a product
+ * could have both stored it. Anything else gives an empty list.
+ */
+export const parseMarkets = (value: unknown): Market[] => {
+  const values = Array.isArray(value) ? value : [value];
+  return MARKETS.filter((market) => values.includes(market));
+};
 
 // Visitors outside Egypt see International products. Visitors in Egypt, and
 // anyone whose country can't be found (local testing, a private network, no

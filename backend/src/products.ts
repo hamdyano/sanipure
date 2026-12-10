@@ -4,7 +4,7 @@ import { prisma } from "./prisma";
 import type { AuthedRequest } from "./authMiddleware";
 import { createMemoryCache } from "./cache";
 import { deleteUploads, isUploadUrl, saveUpload } from "./storage";
-import { isMarket, visitorMarket, type Market } from "./geo";
+import { MARKETS, parseMarkets, visitorMarket, type Market } from "./geo";
 
 type DbProduct = { id: string; name: string } & Record<string, unknown>;
 
@@ -71,28 +71,34 @@ const parseAttributes = (rawAttributes: Record<string, unknown>) => {
     if (image) attributes.image = image;
     else delete attributes.image;
   }
-  // Where the product is sold (see MARKET_CATEGORIES): only the two known
-  // values are kept.
-  if ("market" in attributes && !isMarket(attributes.market)) delete attributes.market;
+  // Where the product is sold (see forMarket): always kept as a list of the
+  // known markets, one or both. Nothing valid leaves it unset.
+  if ("market" in attributes) {
+    const markets = parseMarkets(attributes.market);
+    if (markets.length) attributes.market = markets;
+    else delete attributes.market;
+  }
   return attributes;
 };
 
-// Categories whose products are shown by the visitor's country: each product
-// is marked "egypt" or "international" in the dashboard, visitors in Egypt
-// see the Egypt ones and everyone else the International ones (see
-// visitorMarket in geo.ts). Toilets only for now; other categories show every
-// product to everyone.
-export const MARKET_CATEGORIES = new Set(["toilets"]);
+// Every product is shown by the visitor's country: it's marked Egypt,
+// International or both in the dashboard, and visitors in Egypt see the
+// Egypt ones while everyone else sees the International ones (see
+// visitorMarket in geo.ts).
+//
+// A product with no market saved keeps what it showed before markets were
+// offered in its category: toilets had the choice first and counted as
+// Egypt; every other category showed its products to everyone.
+const UNSET_MARKETS: Record<string, Market[]> = { toilets: ["egypt"] };
 
-// A product saved before markets existed has none, and counts as Egypt.
-const productMarket = (product: DbProduct): Market =>
-  product.market === "international" ? "international" : "egypt";
+const productMarkets = (category: string, product: DbProduct): Market[] => {
+  const markets = parseMarkets(product.market);
+  return markets.length ? markets : UNSET_MARKETS[category] ?? [...MARKETS];
+};
 
 /** The products of a category that a visitor in this market may see. */
 export const forMarket = (category: string, products: DbProduct[], market: Market) =>
-  MARKET_CATEGORIES.has(category)
-    ? products.filter((product) => productMarket(product) === market)
-    : products;
+  products.filter((product) => productMarkets(category, product).includes(market));
 
 // The "For Display" section's shape: full spec-sheet data shown on a
 // product's public detail page, distinct from the top-level filter

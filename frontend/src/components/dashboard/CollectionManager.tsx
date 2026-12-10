@@ -20,6 +20,8 @@ import {
   type PieceGroup,
 } from "../../data/bathroomCollection";
 import SeriesSection from "../shared/SeriesSection";
+import MarketPicker, { MarketBadge } from "./MarketPicker";
+import { ALL_MARKETS, type Market } from "../../lib/markets";
 import { showErrorToast, showSuccessToast, showUnexpectedErrorToast } from "../../lib/toast";
 
 // Dashboard form for the Bathroom Collection page: each series has a name,
@@ -319,6 +321,11 @@ const PhotoPicker = ({
   </div>
 );
 
+// A series saved with no markets (every one from before the choice existed)
+// is shown to everyone, as before. The server does the same.
+const seriesMarkets = (series: ManagedSeries): Market[] =>
+  series.markets?.length ? series.markets : ALL_MARKETS;
+
 const CollectionManager = ({ onClose }: { onClose: () => void }) => {
   const [collections, setCollections] = useState<ManagedSeries[]>([]);
   const [loading, setLoading] = useState(true);
@@ -329,6 +336,8 @@ const CollectionManager = ({ onClose }: { onClose: () => void }) => {
   // Place on the page as typed; empty means at the end.
   const [position, setPosition] = useState("");
   const positionValue = /^\s*\d+\s*$/.test(position) && Number(position) >= 1 ? Number(position) : null;
+  // Who sees the series on the page: Egypt, International or both.
+  const [markets, setMarkets] = useState<Market[]>(ALL_MARKETS);
   const [cover, setCover] = useState<ImageSlot>({ file: null, preview: null });
   const [pieces, setPieces] = useState<PieceSlot[]>([emptyPiece()]);
   const [showPreview, setShowPreview] = useState(false);
@@ -363,6 +372,7 @@ const CollectionManager = ({ onClose }: { onClose: () => void }) => {
     setName("");
     setDescription("");
     setPosition("");
+    setMarkets(ALL_MARKETS);
     setCover({ file: null, preview: null });
     setPieces([emptyPiece()]);
     setShowPreview(false);
@@ -373,6 +383,7 @@ const CollectionManager = ({ onClose }: { onClose: () => void }) => {
     setName(series.name);
     setDescription(series.description);
     setPosition(series.position ? String(series.position) : "");
+    setMarkets(seriesMarkets(series));
     setCover({ file: null, preview: series.cover });
     setPieces(
       series.pieces.map((piece) => ({
@@ -422,6 +433,7 @@ const CollectionManager = ({ onClose }: { onClose: () => void }) => {
       note: piece.note.trim(),
     })),
     position: positionValue,
+    markets,
   };
   const previewSeries = toCollectionSeries(draft);
 
@@ -488,6 +500,7 @@ const CollectionManager = ({ onClose }: { onClose: () => void }) => {
         cover: coverUrl,
         pieces: savedPieces,
         position: positionValue,
+        markets,
       };
 
       if (editingId) {
@@ -557,6 +570,7 @@ const CollectionManager = ({ onClose }: { onClose: () => void }) => {
                     {series.position === null && " · at the end"}
                   </p>
                   <p className="truncate text-sm font-medium text-white">{series.name}</p>
+                  <MarketBadge markets={seriesMarkets(series)} />
                   <p className="text-xs text-white/50">
                     {series.pieces.length} piece{series.pieces.length === 1 ? "" : "s"}
                   </p>
@@ -605,6 +619,7 @@ const CollectionManager = ({ onClose }: { onClose: () => void }) => {
       {/* The series itself: what shows in the big block next to the cover. */}
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
         <div className="flex flex-col gap-4">
+          <MarketPicker value={markets} onChange={setMarkets} />
           <div>
             <label className="mb-1 block text-sm text-white/70">Collection Name</label>
             <input

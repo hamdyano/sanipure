@@ -4,6 +4,7 @@ import type { AuthedRequest } from "./authMiddleware";
 import { createMemoryCache } from "./cache";
 import { deleteUploads } from "./storage";
 import { httpUrl } from "./products";
+import { MARKETS, parseMarkets, visitorMarket, type Market } from "./geo";
 
 // Bathroom Collection series added from the dashboard (model BathroomSeries
 // in schema.prisma). The built-in series stay in the frontend's
@@ -40,7 +41,7 @@ const HEX_COLOR = /^#[0-9a-f]{6}$/i;
 
 // The list of public series, so the page doesn't query the database on every
 // visit. Cleared whenever a series is added, edited or deleted.
-const seriesCache = createMemoryCache<unknown[]>(60_000);
+const seriesCache = createMemoryCache<{ series: unknown; markets: Market[] }[]>(60_000);
 const CACHE_KEY = "all";
 
 // Thrown for anything wrong with the submitted series; sent back as a 400.
@@ -129,7 +130,15 @@ const parseSeries = (body: unknown) => {
     cover,
     pieces: rawPieces.map(parsePiece),
     position,
+    // One or both markets; none sent (an older dashboard) means everyone.
+    markets: parseMarkets(src.markets),
   };
+};
+
+// A series with no markets saved is shown to everyone.
+const seriesMarkets = (markets: string[]): Market[] => {
+  const parsed = parseMarkets(markets);
+  return parsed.length ? parsed : [...MARKETS];
 };
 
 // "Nova Line" -> "nova-line". Used as the series' anchor on the page
@@ -179,9 +188,10 @@ const toPublic = (row: SeriesRow) => ({
   position: row.position,
 });
 
-// For the dashboard: also who added it and its last edit.
+// For the dashboard: also who sees it, who added it and its last edit.
 const toManaged = (row: SeriesRow) => ({
   ...toPublic(row),
+  markets: parseMarkets(row.markets),
   createdByEmail: row.createdByEmail,
   createdAt: row.createdAt,
   lastEditedAt: row.lastEditedAt,
@@ -199,14 +209,19 @@ const fail = (res: Response, err: unknown, action: string) => {
 
 // GET /api/collections — public. Oldest first; the page places each one by
 // its position (see arrangeSeries in the frontend's collectionsApi.ts), and
-// of two with the same position the older comes first.
+// of two with the same position the older comes first. Only the series for
+// the visitor's market (see visitorMarket in geo.ts).
 export const getSeries = async (req: Request, res: Response) => {
   try {
-    const series = await seriesCache.get(CACHE_KEY, async () => {
+    const all = await seriesCache.get(CACHE_KEY, async () => {
       const rows = await prisma.bathroomSeries.findMany({ orderBy: { createdAt: "asc" } });
-      return rows.map(toPublic);
+      return rows.map((row) => ({ series: toPublic(row), markets: seriesMarkets(row.markets) }));
     });
-    res.json(series);
+    const market = visitorMarket(req);
+    // Different visitors get different series (by their country), so a shared
+    // cache (a proxy or CDN) must never hand one visitor's copy to another.
+    res.setHeader("Cache-Control", "private, no-cache");
+    res.json(all.filter((entry) => entry.markets.includes(market)).map((entry) => entry.series));
   } catch (err) {
     console.error("getSeries failed:", err);
     res.status(500).json({ message: "Something went wrong loading the collections" });

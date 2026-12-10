@@ -21,6 +21,8 @@ import {
   showSuccessToast,
   showUnexpectedErrorToast,
 } from "../../lib/toast";
+import MarketPicker, { MarketBadge } from "./MarketPicker";
+import { ALL_MARKETS, parseMarkets, type Market } from "../../lib/markets";
 
 const MAX_GALLERY_IMAGES = 5;
 const MAX_COLORS = 8;
@@ -93,23 +95,21 @@ interface ProductManagerProps {
   // once. They're shown as toggle chips instead of a dropdown and saved as a
   // list.
   multiSelectFilters?: string[];
-  // Shows the Egypt / International choice above the product name. Visitors
-  // in Egypt see Egypt products and everyone else International ones (found
-  // from their IP on the server, see backend/src/geo.ts). Toilets only today.
-  showMarketChoice?: boolean;
 }
 
-type Market = "egypt" | "international";
+// Every product has the Egypt / International choice above its name, and can
+// have one or both (see MarketPicker).
+//
+// A product with no market saved keeps what it showed before the choice was
+// offered in its category: toilets counted as Egypt, every other category
+// showed to everyone. The server does the same (forMarket in products.ts).
+const unsetMarkets = (category: string): Market[] =>
+  category === "toilets" ? ["egypt"] : ALL_MARKETS;
 
-const MARKET_OPTIONS: { value: Market; label: string; hint: string }[] = [
-  { value: "egypt", label: "Egypt", hint: "Shown to visitors in Egypt" },
-  { value: "international", label: "International", hint: "Shown to visitors outside Egypt" },
-];
-
-// Products saved before the choice existed have no market and count as Egypt
-// (the server does the same).
-const marketOf = (product: Product): Market =>
-  product.market === "international" ? "international" : "egypt";
+const marketsOf = (product: Product, category: string): Market[] => {
+  const markets = parseMarkets(product.market);
+  return markets.length ? markets : unsetMarkets(category);
+};
 
 const inputClasses =
   "w-full rounded-md border border-white/20 bg-transparent px-4 py-3 text-sm text-white placeholder-white/40 outline-none transition-colors focus:border-white";
@@ -170,7 +170,6 @@ const ProductManager = ({
   onClose,
   showDisplaySection = false,
   multiSelectFilters = [],
-  showMarketChoice = false,
 }: ProductManagerProps) => {
   const [myProducts, setMyProducts] = useState<ManagedProduct[]>([]);
   const [loadingMine, setLoadingMine] = useState(true);
@@ -179,7 +178,7 @@ const ProductManager = ({
   const [loadingFilters, setLoadingFilters] = useState(true);
 
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [market, setMarket] = useState<Market>("egypt");
+  const [markets, setMarkets] = useState<Market[]>(() => unsetMarkets(category));
   const [name, setName] = useState("");
   const [selected, setSelected] = useState<Record<string, string | string[]>>({});
   const [imageFile, setImageFile] = useState<File | null>(null);
@@ -238,7 +237,7 @@ const ProductManager = ({
 
   const resetForm = () => {
     setEditingId(null);
-    setMarket("egypt");
+    setMarkets(unsetMarkets(category));
     setName("");
     setSelected({});
     setImageFile(null);
@@ -261,7 +260,7 @@ const ProductManager = ({
 
   const openEditForm = (product: Product) => {
     setEditingId(product.id);
-    setMarket(marketOf(product));
+    setMarkets(marketsOf(product, category));
     setName(product.name);
     const nextSelected: Record<string, string | string[]> = {};
     for (const [key, value] of Object.entries(product)) {
@@ -562,7 +561,7 @@ const ProductManager = ({
       const payload: ProductInput = {
         name: name.trim(),
         ...selected,
-        ...(showMarketChoice ? { market } : {}),
+        market: markets,
         ...(imageUrl ? { image: imageUrl } : {}),
         ...(display ? { display } : {}),
       };
@@ -693,11 +692,7 @@ const ProductManager = ({
               <div className="flex flex-1 flex-col gap-3 p-4">
                 <div className="min-w-0">
                   <p className="truncate text-sm font-medium text-white">{product.name}</p>
-                  {showMarketChoice && (
-                    <span className="mt-1 inline-block rounded-full border border-white/20 px-2 py-0.5 text-[10px] uppercase tracking-wide text-white/70">
-                      {marketOf(product) === "international" ? "International" : "Egypt"}
-                    </span>
-                  )}
+                  <MarketBadge markets={marketsOf(product, category)} />
                   <p className="truncate text-xs text-white/50">
                     {describeProduct(product, filters) || "No attributes set"}
                   </p>
@@ -737,36 +732,9 @@ const ProductManager = ({
         {editingId ? `Edit ${categoryLabel.slice(0, -1)}` : `Add ${categoryLabel.slice(0, -1)}`}
       </h3>
 
-      {showMarketChoice && (
-        <div className="mb-6">
-          <label className="mb-1 block text-sm text-white/70">Show To</label>
-          <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Show to">
-            {MARKET_OPTIONS.map((option) => {
-              const active = market === option.value;
-              return (
-                <button
-                  key={option.value}
-                  type="button"
-                  role="radio"
-                  aria-checked={active}
-                  onClick={() => setMarket(option.value)}
-                  title={option.hint}
-                  className={`rounded-full border px-5 py-2 text-sm transition-colors ${
-                    active
-                      ? "border-white bg-white text-black"
-                      : "border-white/20 text-white/70 hover:border-white/60 hover:text-white"
-                  }`}
-                >
-                  {option.label}
-                </button>
-              );
-            })}
-          </div>
-          <p className="mt-2 text-xs text-white/40">
-            {MARKET_OPTIONS.find((option) => option.value === market)?.hint}
-          </p>
-        </div>
-      )}
+      <div className="mb-6">
+        <MarketPicker value={markets} onChange={setMarkets} />
+      </div>
 
       <div className="mb-6">
         <label className="mb-1 block text-sm text-white/70">Product Name</label>

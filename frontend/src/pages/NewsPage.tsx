@@ -5,6 +5,7 @@ import { newsArticles, oldNewsArticles } from "../data/news";
 import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion";
 import { showErrorToast, showSuccessToast } from "../lib/toast";
 import { HERO_FADE_LAYER, HERO_FADE_PAGE } from "../lib/heroFade";
+import Pagination from "../components/shared/Pagination";
 
 const AUTOPLAY_MS = 4000;
 // The first change after the page opens comes quickly, so the slider is
@@ -26,17 +27,9 @@ const wrap = (index: number) =>
 
 const shortDate = (date: string) => date.replace(/^(\w{3})\w*/, "$1");
 
-// Old News pagination: one row of cards per page on desktop, and at most
-// ten page numbers shown at once (the window slides along past ten pages).
+// Old News pagination: one row of cards per page on desktop (see Pagination).
 const OLD_NEWS_PER_PAGE = 3;
-const MAX_PAGE_BUTTONS = 10;
 const oldNewsPageCount = Math.ceil(oldNewsArticles.length / OLD_NEWS_PER_PAGE);
-
-const visiblePages = (current: number, total: number) => {
-  const count = Math.min(total, MAX_PAGE_BUTTONS);
-  const start = Math.min(Math.max(current - Math.floor(count / 2), 0), total - count);
-  return Array.from({ length: count }, (_, i) => start + i);
-};
 
 const NewsPage = () => {
   const prefersReducedMotion = usePrefersReducedMotion();
@@ -355,49 +348,13 @@ const NewsPage = () => {
           </motion.div>
 
           {oldNewsPageCount > 1 && (
-            <nav aria-label="Old news pages" className="mt-14 flex items-center justify-center gap-2 md:mt-16 md:gap-3">
-              <button
-                type="button"
-                onClick={() => showOldNewsPage(oldNewsPage - 1)}
-                disabled={oldNewsPage === 0}
-                aria-label="Previous page"
-                className="mr-1 flex h-9 w-7 items-center justify-center text-white transition-opacity hover:opacity-70 disabled:cursor-default disabled:opacity-30 md:mr-2"
-              >
-                <svg viewBox="0 0 20 24" className="h-5 w-5" fill="currentColor" aria-hidden>
-                  <path d="M17 3.5v17a1.5 1.5 0 0 1-2.3 1.27L3 13.27a1.5 1.5 0 0 1 0-2.54L14.7 2.23A1.5 1.5 0 0 1 17 3.5Z" />
-                </svg>
-              </button>
-
-              {visiblePages(oldNewsPage, oldNewsPageCount).map((page) => {
-                const isCurrent = page === oldNewsPage;
-                return (
-                  <button
-                    key={page}
-                    type="button"
-                    onClick={() => showOldNewsPage(page)}
-                    aria-label={`Page ${page + 1}`}
-                    aria-current={isCurrent ? "page" : undefined}
-                    className={`flex h-8 w-8 items-center justify-center rounded-full border border-white font-brand text-sm font-semibold transition-colors md:h-9 md:w-9 md:text-base ${
-                      isCurrent ? "bg-white text-black" : "text-white hover:bg-white/15"
-                    }`}
-                  >
-                    {page + 1}
-                  </button>
-                );
-              })}
-
-              <button
-                type="button"
-                onClick={() => showOldNewsPage(oldNewsPage + 1)}
-                disabled={oldNewsPage === oldNewsPageCount - 1}
-                aria-label="Next page"
-                className="ml-1 flex h-9 w-7 items-center justify-center text-white transition-opacity hover:opacity-70 disabled:cursor-default disabled:opacity-30 md:ml-2"
-              >
-                <svg viewBox="0 0 20 24" className="h-5 w-5" fill="currentColor" aria-hidden>
-                  <path d="M3 3.5v17a1.5 1.5 0 0 0 2.3 1.27L17 13.27a1.5 1.5 0 0 0 0-2.54L5.3 2.23A1.5 1.5 0 0 0 3 3.5Z" />
-                </svg>
-              </button>
-            </nav>
+            <Pagination
+              page={oldNewsPage}
+              pageCount={oldNewsPageCount}
+              onChange={showOldNewsPage}
+              label="Old news pages"
+              className="mt-14 md:mt-16"
+            />
           )}
         </div>
       </section>

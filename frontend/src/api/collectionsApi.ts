@@ -1,5 +1,6 @@
 import apiClient from "./clientApi";
 import type { CollectionSeries, PieceGroup } from "../data/bathroomCollection";
+import type { Market } from "../lib/markets";
 
 // Bathroom Collection series added from the dashboard — /api/collections
 // (backend/src/collections.ts). The built-in series live in
@@ -28,6 +29,12 @@ export interface SeriesInput {
   pieces: SeriesPieceInput[];
   /** Place on the page, 1 = first; null puts it after every other series. */
   position: number | null;
+  /**
+   * Who sees it: visitors in Egypt, outside it, or both. Empty (series saved
+   * before the choice existed) means everyone. The public list leaves it out,
+   * already showing only the series for the visitor's market.
+   */
+  markets?: Market[];
 }
 
 // The page's order: the built-in series in their own order, with each added

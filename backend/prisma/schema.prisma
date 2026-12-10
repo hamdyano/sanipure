@@ -87,6 +87,10 @@ model BathroomSeries {
   cover             String
   pieces            Json      @default("[]")
   position          Int?
+  // Who sees it: "egypt", "international" or both (see visitorMarket in
+  // geo.ts). Empty, as for every series saved before the choice existed,
+  // means everyone.
+  markets           String[]  @default([])
   createdByEmail    String?
   lastEditedAt      DateTime?
   lastEditedByEmail String?

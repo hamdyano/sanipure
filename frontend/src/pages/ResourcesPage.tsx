@@ -25,6 +25,8 @@ interface Resource {
   /** Keeps the subject of the photo in frame on narrow screens. */
   imagePosition?: string;
   note?: { text: string; linkLabel: string; to: string };
+  /** Where the request button goes, if not the contact form. */
+  to?: string;
 }
 
 const resources: Resource[] = [
@@ -37,6 +39,7 @@ const resources: Resource[] = [
       "Browse every Sanipure collection in one place — washbasins, toilets, bathtubs and complete bathroom sets, with their finishes, colors and dimensions.",
     includes: ["Full product catalog", "Collection brochures", "Colors & finishes"],
     cta: "Request a Catalog",
+    to: "/resources/catalogs",
     image: catalogsImage,
     imagePosition: "50% 60%",
   },
@@ -93,10 +96,11 @@ const resources: Resource[] = [
   },
 ];
 
-// There are no files to download yet, so each request opens the contact
-// form with the subject already filled in (FindUsPage reads ?subject=).
+// Catalogs have their own page (CatalogsPage). The rest have no files to
+// download yet, so their request opens the contact form with the subject
+// already filled in (FindUsPage reads ?subject=).
 const requestLink = (resource: Resource) =>
-  `/contact-us?subject=${encodeURIComponent(`Request: ${resource.title}`)}`;
+  resource.to ?? `/contact-us?subject=${encodeURIComponent(`Request: ${resource.title}`)}`;
 
 const pad = (n: number) => String(n).padStart(2, "0");
 

@@ -39,9 +39,6 @@ const CATEGORIES: {
   // Filters where a product can have several options at once (see
   // ProductManager's multiSelectFilters).
   multiSelectFilters?: string[];
-  // Products are marked Egypt or International and shown by the visitor's
-  // country (see ProductManager's showMarketChoice).
-  marketChoice?: boolean;
 }[] = [
   {
     slug: "washbasins",
@@ -49,7 +46,7 @@ const CATEGORIES: {
     api: washbasinsApi,
     multiSelectFilters: ["type"],
   },
-  { slug: "toilets", label: "Toilets", api: toiletsApi, marketChoice: true },
+  { slug: "toilets", label: "Toilets", api: toiletsApi },
   { slug: "bathtubs", label: "Bathtubs", api: bathtubsApi },
   {
     slug: "concealed-flush-tank",
@@ -261,7 +258,6 @@ const DashboardPage = () => {
             onClose={() => setActiveCategory(null)}
             showDisplaySection
             multiSelectFilters={activeConfig.multiSelectFilters}
-            showMarketChoice={activeConfig.marketChoice}
           />
         )}
       </section>
