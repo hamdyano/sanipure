@@ -31,8 +31,11 @@
   }
 }
 
+/* clip, not hidden: with "hidden" on both html and body, body becomes its own
+   scroll box and the header's `position: sticky` stops working (it scrolls
+   away with the page instead of reappearing when scrolling stops). */
 html,
 body {
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 

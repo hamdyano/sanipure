@@ -5,10 +5,7 @@ import RevealSection from "../components/shared/RevealSection";
 import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion";
 import { useSlideAutoplay } from "../hooks/useSlideAutoplay";
 import catalogsImage from "../assets/whySanipure.jpeg";
-import priceListsImage from "../assets/washbasins shop photos/hero section.jpg";
 import technicalImage from "../assets/Resources photos/Technical Documents.png";
-import platformsImage from "../assets/articles photos/article 3.jpg";
-import guidesImage from "../assets/Resources photos/Guides.jpg";
 import needSomethingElseImage from "../assets/Resources photos/Need Something Else.jpg";
 import { HERO_FADE_LAYER, HERO_FADE_PAGE } from "../lib/heroFade";
 
@@ -38,21 +35,10 @@ const resources: Resource[] = [
     summary:
       "Browse every Sanipure collection in one place — washbasins, toilets, bathtubs and complete bathroom sets, with their finishes, colors and dimensions.",
     includes: ["Full product catalog", "Collection brochures", "Colors & finishes"],
-    cta: "Request a Catalog",
+    cta: "See More",
     to: "/resources/catalogs",
     image: catalogsImage,
     imagePosition: "50% 60%",
-  },
-  {
-    id: "price-lists",
-    word: "Price Lists",
-    title: "Price Lists",
-    eyebrow: "Clear Pricing",
-    summary:
-      "Current pricing across our full range of sanitaryware, for homeowners, retailers and project buyers planning their budget with confidence.",
-    includes: ["Retail price list", "Project & bulk pricing", "All product categories"],
-    cta: "Request a Price List",
-    image: priceListsImage,
   },
   {
     id: "technical-documents",
@@ -70,29 +56,6 @@ const resources: Resource[] = [
       linkLabel: "Browse Products",
       to: "/products",
     },
-  },
-  {
-    id: "platforms",
-    word: "Platforms",
-    title: "Platforms",
-    eyebrow: "Design Digitally",
-    summary:
-      "Digital design files for architects and interior designers — BIM objects, CAD blocks and 3D models to place Sanipure products straight into your plans.",
-    includes: ["BIM objects", "2D CAD drawings", "3D models"],
-    cta: "Request Design Files",
-    image: platformsImage,
-  },
-  {
-    id: "guides",
-    word: "Guides",
-    title: "Guides",
-    eyebrow: "Expert Advice",
-    summary:
-      "Practical guides to choosing, installing and caring for your sanitaryware, so every piece looks and performs at its best for years to come.",
-    includes: ["Buying guides", "Installation guides", "Care & cleaning"],
-    cta: "Request a Guide",
-    image: guidesImage,
-    imagePosition: "35% 40%",
   },
 ];
 
@@ -154,7 +117,7 @@ const ResourcesPage = () => {
       .getElementById(id)
       ?.scrollIntoView({ behavior: prefersReducedMotion ? "auto" : "smooth", block: "start" });
 
-  // Long words ("Price Lists", "Technical") get a smaller size so they
+  // Long words ("Technical") get a smaller size so they
   // stay on one line on phones.
   const wordSize =
     active.word.length > 8

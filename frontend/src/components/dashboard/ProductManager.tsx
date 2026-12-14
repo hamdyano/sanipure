@@ -25,7 +25,7 @@ import MarketPicker, { MarketBadge } from "./MarketPicker";
 import { ALL_MARKETS, parseMarkets, type Market } from "../../lib/markets";
 
 const MAX_GALLERY_IMAGES = 5;
-const MAX_COLORS = 8;
+const MAX_COLORS = 15;
 const MAX_REQUIRED_ITEMS = 10;
 const MAX_REQUIRED_ITEM_IMAGES = 4;
 

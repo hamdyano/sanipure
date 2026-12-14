@@ -25,6 +25,10 @@ interface SlideState {
 const wrap = (index: number) =>
   ((index % newsArticles.length) + newsArticles.length) % newsArticles.length;
 
+// The upcoming cards are links to their article, but still animate their
+// layout like the rest of the slider, so they need a motion-enabled Link.
+const MotionLink = motion.create(Link);
+
 const shortDate = (date: string) => date.replace(/^(\w{3})\w*/, "$1");
 
 // Old News pagination: one row of cards per page on desktop (see Pagination).
@@ -40,15 +44,6 @@ const NewsPage = () => {
   // Becomes true after the first change (automatic or manual); from then on
   // each slide gets the full AUTOPLAY_MS.
   const startedRef = useRef(false);
-
-  const goTo = useCallback((index: number, direction: 1 | -1) => {
-    startedRef.current = true;
-    setSlide((current) =>
-      wrap(index) === current.active
-        ? current
-        : { active: wrap(index), previous: current.active, direction }
-    );
-  }, []);
 
   const step = useCallback((delta: 1 | -1) => {
     startedRef.current = true;
@@ -211,27 +206,27 @@ const NewsPage = () => {
           </AnimatePresence>
         </div>
 
-        {/* Upcoming articles; the first one becomes the next background. */}
+        {/* Upcoming articles; the first one becomes the next background.
+            Clicking one opens that article. */}
         <div className="-mr-6 flex gap-4 md:-mr-12 lg:absolute lg:left-[52%] lg:top-[40%] lg:mr-0 lg:gap-6">
-          {upcoming.map((item, index) => {
+          {upcoming.map((item) => {
             // The card for the slide we just left shouldn't fly in from the
             // full-screen background when moving forward; it simply appears
             // at the end of the row. Moving backward, it shrinks into place.
             const sharesLayout =
               slide.direction === -1 || newsArticles.indexOf(item) !== slide.previous;
             return (
-              <motion.button
+              <MotionLink
                 key={item.slug}
-                type="button"
+                to={`/news/${item.slug}`}
                 layout
                 layoutId={sharesLayout ? `news-${item.slug}` : undefined}
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={SLIDE_TRANSITION}
-                onClick={() => goTo(slide.active + 1 + index, 1)}
-                aria-label={`Show: ${item.title}`}
+                aria-label={`Read: ${item.title}`}
                 style={{ borderRadius: 16 }}
-                className="relative h-52 w-36 shrink-0 overflow-hidden text-left shadow-2xl shadow-black/50 sm:h-60 sm:w-44 lg:h-[clamp(240px,40vh,340px)] lg:w-[clamp(170px,14vw,230px)]"
+                className="group relative block h-52 w-36 shrink-0 overflow-hidden text-left shadow-2xl shadow-black/50 sm:h-60 sm:w-44 lg:h-[clamp(240px,40vh,340px)] lg:w-[clamp(170px,14vw,230px)]"
               >
                 <motion.img
                   layout
@@ -240,7 +235,7 @@ const NewsPage = () => {
                   alt=""
                   className="absolute inset-0 h-full w-full object-cover"
                 />
-                <span className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
+                <span className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent transition-colors group-hover:bg-black/20" />
                 <span className="absolute inset-x-0 bottom-0 p-3 lg:p-4">
                   <span className="block h-0.5 w-5 bg-white" />
                   <span className="mt-2 block text-[10px] text-white/80 sm:text-xs">
@@ -250,7 +245,7 @@ const NewsPage = () => {
                     {item.title}
                   </span>
                 </span>
-              </motion.button>
+              </MotionLink>
             );
           })}
         </div>

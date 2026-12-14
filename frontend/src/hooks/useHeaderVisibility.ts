@@ -15,22 +15,18 @@ export const useHeaderVisibility = () => {
   useEffect(() => {
     const evaluate = () => {
       rafRef.current = null;
-      console.log("[header] evaluate, scrollY=", window.scrollY);
 
       if (window.scrollY < TOP_THRESHOLD) {
-        console.log("[header] near top -> visible=true");
         setVisible(true);
         return;
       }
 
-      console.log("[header] scrolling -> visible=false");
       setVisible(false);
 
       if (stopTimeoutRef.current !== null) {
         window.clearTimeout(stopTimeoutRef.current);
       }
       stopTimeoutRef.current = window.setTimeout(() => {
-        console.log("[header] stop-timeout fired -> visible=true");
         setVisible(true);
       }, SCROLL_STOP_DELAY);
     };

@@ -10,7 +10,10 @@ interface Props {
 
 const Layout = ({ children }: Props) => {
   return (
-    <div className="flex min-h-screen flex-col overflow-x-hidden bg-[oklch(21.8%_0.008_223.9)]">
+    // overflow-x-clip, not overflow-x-hidden: "hidden" makes this div its own
+    // scroll box, which breaks the header's `sticky top-0` (it scrolled away
+    // with the page instead of reappearing when scrolling stops).
+    <div className="flex min-h-screen flex-col overflow-x-clip bg-[oklch(21.8%_0.008_223.9)]">
       <Header />
 
       <main className="flex-1">{children}</main>
