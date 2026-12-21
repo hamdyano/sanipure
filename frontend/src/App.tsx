@@ -1,3 +1,4 @@
+import { lazy } from "react";
 import {
   BrowserRouter as Router,
   Route,
@@ -7,34 +8,38 @@ import {
 import Layout from "./layouts/Layout";
 import ScrollToTop from "./components/shared/ScrollToTop";
 import HomePage from "./pages/HomePage";
-import WhoWeArePage from "./pages/WhoWeArePage";
-import ProductsPage from "./pages/ProductsPage";
-import ToiletsCategoriesPage from "./pages/ToiletsCategoriesPage";
-import ShopToiletsPage from "./pages/ShopToiletsPage";
-import ToiletProductPage from "./pages/ToiletProductPage";
-import WashbasinsCategoriesPage from "./pages/WashbasinsCategoriesPage";
-import ShopWashbasinsPage from "./pages/ShopWashbasinsPage";
-import WashbasinProductPage from "./pages/WashbasinProductPage";
-import BathtubsCategoriesPage from "./pages/BathtubsCategoriesPage";
-import ShopBathtubsPage from "./pages/ShopBathtubsPage";
-import BathtubProductPage from "./pages/BathtubProductPage";
-import ConcealedFlushTankCategoriesPage from "./pages/ConcealedFlushTankCategoriesPage";
-import ConcealedFlushTankProductPage from "./pages/ConcealedFlushTankProductPage";
-import BathroomCollectionPage from "./pages/BathroomCollectionPage";
-import PublicBathroomsCategoriesPage from "./pages/PublicBathroomsCategoriesPage";
-import PublicBathroomsProductPage from "./pages/PublicBathroomsProductPage";
-import AccessoriesCategoriesPage from "./pages/AccessoriesCategoriesPage";
-import AccessoriesProductPage from "./pages/AccessoriesProductPage";
-import ProjectsPage from "./pages/ProjectsPage";
-import NewsPage from "./pages/NewsPage";
-import NewsArticlePage from "./pages/NewsArticlePage";
-import ResourcesPage from "./pages/ResourcesPage";
-import CatalogsPage from "./pages/CatalogsPage";
-import FindUsPage from "./pages/FindUsPage";
-import AdminPage from "./pages/AdminPage";
-import DashboardPage from "./pages/DashboardPage";
-import ProfilePage from "./pages/ProfilePage";
-import LeadsReportPage from "./pages/LeadsReportPage";
+
+// Each page below is its own file, downloaded only when someone opens it
+// (Layout shows a placeholder meanwhile). The home page is the exception: it
+// is where most visits start, so it comes with the first download.
+const WhoWeArePage = lazy(() => import("./pages/WhoWeArePage"));
+const ProductsPage = lazy(() => import("./pages/ProductsPage"));
+const ToiletsCategoriesPage = lazy(() => import("./pages/ToiletsCategoriesPage"));
+const ShopToiletsPage = lazy(() => import("./pages/ShopToiletsPage"));
+const ToiletProductPage = lazy(() => import("./pages/ToiletProductPage"));
+const WashbasinsCategoriesPage = lazy(() => import("./pages/WashbasinsCategoriesPage"));
+const ShopWashbasinsPage = lazy(() => import("./pages/ShopWashbasinsPage"));
+const WashbasinProductPage = lazy(() => import("./pages/WashbasinProductPage"));
+const BathtubsCategoriesPage = lazy(() => import("./pages/BathtubsCategoriesPage"));
+const ShopBathtubsPage = lazy(() => import("./pages/ShopBathtubsPage"));
+const BathtubProductPage = lazy(() => import("./pages/BathtubProductPage"));
+const ConcealedFlushTankCategoriesPage = lazy(() => import("./pages/ConcealedFlushTankCategoriesPage"));
+const ConcealedFlushTankProductPage = lazy(() => import("./pages/ConcealedFlushTankProductPage"));
+const BathroomCollectionPage = lazy(() => import("./pages/BathroomCollectionPage"));
+const PublicBathroomsCategoriesPage = lazy(() => import("./pages/PublicBathroomsCategoriesPage"));
+const PublicBathroomsProductPage = lazy(() => import("./pages/PublicBathroomsProductPage"));
+const AccessoriesCategoriesPage = lazy(() => import("./pages/AccessoriesCategoriesPage"));
+const AccessoriesProductPage = lazy(() => import("./pages/AccessoriesProductPage"));
+const ProjectsPage = lazy(() => import("./pages/ProjectsPage"));
+const NewsPage = lazy(() => import("./pages/NewsPage"));
+const NewsArticlePage = lazy(() => import("./pages/NewsArticlePage"));
+const ResourcesPage = lazy(() => import("./pages/ResourcesPage"));
+const CatalogsPage = lazy(() => import("./pages/CatalogsPage"));
+const FindUsPage = lazy(() => import("./pages/FindUsPage"));
+const AdminPage = lazy(() => import("./pages/AdminPage"));
+const DashboardPage = lazy(() => import("./pages/DashboardPage"));
+const ProfilePage = lazy(() => import("./pages/ProfilePage"));
+const LeadsReportPage = lazy(() => import("./pages/LeadsReportPage"));
 
 const App = () => {
 

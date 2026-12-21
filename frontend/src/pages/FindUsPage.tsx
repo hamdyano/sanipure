@@ -1,6 +1,7 @@
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import { useSearchParams } from "react-router-dom";
 import RevealSection from "../components/shared/RevealSection";
+import WorkTogetherTitle from "../components/WorkTogetherTitle";
 import { showErrorToast, showSuccessToast } from "../lib/toast";
 import { HERO_FADE_LAYER_RAISED, HERO_FADE_PAGE } from "../lib/heroFade";
 import heroImage from "../assets/who we are photos/Factory 1.png";
@@ -19,28 +20,62 @@ const locations = {
   },
 } as const;
 
-// The details column beside the form: a heading, then one or more links.
-const contactInfo: { title: string; links: { text: string; href: string; external?: boolean }[] }[] = [
+// The grey cards beside the form: an icon, a heading, then one or more links.
+const contactInfo: {
+  title: string;
+  icon: ReactNode;
+  links: { text: string; href: string; external?: boolean }[];
+  small?: boolean;
+}[] = [
   {
-    title: "Email Us",
+    title: "Email",
+    icon: (
+      <svg viewBox="0 0 44 34" aria-hidden="true" className="h-[34px] w-11">
+        <rect width="44" height="34" rx="5" fill="currentColor" />
+        <path
+          d="M1.5 2.5 22 19 42.5 2.5M1.5 31.5 16.5 14.6M42.5 31.5 27.5 14.6"
+          fill="none"
+          stroke="#797a7c"
+          strokeWidth="1.2"
+        />
+      </svg>
+    ),
     links: [{ text: CONTACT_EMAIL, href: `mailto:${CONTACT_EMAIL}` }],
   },
   {
-    title: "Phone Us",
-    links: [{ text: "Hotline 15684", href: "tel:15684" }],
+    title: "Phone",
+    icon: (
+      <svg viewBox="3 3 18 18" fill="currentColor" aria-hidden="true" className="h-11 w-11">
+        <path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.02-.24 11.36 11.36 0 0 0 3.57.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1.02l-2.2 2.2Z" />
+      </svg>
+    ),
+    links: [{ text: "Hotline : 15684", href: "tel:15684" }],
   },
   {
-    title: "Visit Us",
+    title: "Location",
+    icon: (
+      <svg viewBox="5 2 14 20" fill="currentColor" aria-hidden="true" className="h-11 w-[31px]">
+        <path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7Zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5Z" />
+      </svg>
+    ),
     links: [
       { text: "Head Quarters", href: locations.hq.mapsUrl, external: true },
-      { text: "Factory, 10th of Ramadan – Badr Road", href: locations.factory.mapsUrl, external: true },
+      { text: "Factory, 10th of Ramadan Badr Road", href: locations.factory.mapsUrl, external: true },
     ],
+    small: true,
   },
 ];
 
-const fieldLabel = "mb-2 block font-brand text-sm font-semibold uppercase text-white";
+const fieldLabel = "mb-3 block font-brand text-lg font-semibold uppercase leading-tight text-white";
 const fieldInput =
-  "w-full bg-[#3a3a3a] px-3 py-2.5 text-sm text-white outline-none ring-1 ring-transparent transition [color-scheme:dark] focus:ring-white/70";
+  "block w-full bg-[#797a7c] px-3 text-base text-white outline-none ring-1 ring-transparent transition [color-scheme:dark] focus:ring-white/70";
+
+// The date box looks empty like the others until it's used: the browser's
+// "mm/dd/yyyy" is hidden while there is no date, and its calendar button is
+// stretched, invisible, over the whole box so a click anywhere opens it.
+const dateInput =
+  "relative cursor-pointer [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:inset-0 [&::-webkit-calendar-picker-indicator]:h-full [&::-webkit-calendar-picker-indicator]:w-full [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-0";
+const dateInputEmpty = "not-focus:[&::-webkit-datetime-edit]:opacity-0";
 
 // The short fields, two to a row on wide screens; "wide" ones span the row.
 const formFields = [
@@ -71,7 +106,7 @@ const FindUsPage = () => {
   const update = (field: keyof typeof form) => (value: string) =>
     setForm((prev) => ({ ...prev, [field]: value }));
 
-  // There's no mail service on the backend yet, so "Send Now" opens the
+  // There's no mail service on the backend yet, so "Submit" opens the
   // visitor's own email app with the message already addressed and filled in.
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
@@ -98,12 +133,12 @@ const FindUsPage = () => {
 
   return (
     <div className={`${HERO_FADE_PAGE} bg-black`}>
-      {/* Hero */}
-      <section className="relative flex h-[360px] items-end justify-center pb-10 md:h-[480px] md:pb-14">
+      {/* Hero: just the photo. The page's title is in the section below. */}
+      <section className="relative h-[360px] md:h-[480px]">
         {/* The SANIPURE sign sits high on the building (about 13–25% down the
             photo), so the crop leans to the top to keep it in view on wide
-            screens. The photo darkens toward the title and stays bright above
-            so the sign still reads, then fades out past the bottom of the hero
+            screens. The photo stays bright around the sign, darkens toward the
+            title below, then fades out past the bottom of the hero
             (lib/heroFade.ts). */}
         <div className={HERO_FADE_LAYER_RAISED}>
           <img
@@ -111,48 +146,60 @@ const FindUsPage = () => {
             alt="The Sanipure factory"
             className="h-full w-full object-cover object-[center_10%]"
           />
-          <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgba(0,0,0,0.15)_20%,rgba(0,0,0,0.75)_45%)]" />
+          <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgba(0,0,0,0.1)_30%,rgba(0,0,0,0.75)_70%)]" />
         </div>
-        <RevealSection className="relative px-6 text-center">
-          <h1 className="font-brand text-4xl font-semibold uppercase text-white md:text-6xl">Contact Us</h1>
-          <p className="mt-1 font-brand text-base uppercase text-white/85 md:text-2xl">
-            We'd love to hear what you think
-          </p>
-        </RevealSection>
       </section>
 
-      {/* Contact details + form, as in the design: the details on the left,
-          the form on the right, then a rule above the footer. */}
-      <section className="mx-auto grid max-w-6xl grid-cols-1 gap-14 px-6 py-16 md:grid-cols-2 md:py-24 lg:gap-20">
-        <RevealSection className="flex flex-col gap-12 md:gap-24 md:pl-6 md:pt-1">
-          {contactInfo.map((item) => (
-            <div key={item.title}>
-              <h2 className="font-brand text-2xl font-bold uppercase text-white md:text-3xl">
-                {item.title}
-              </h2>
-              <div className="mt-4 flex flex-col gap-2 md:mt-6">
-                {item.links.map((link) => (
-                  <a
-                    key={link.text}
-                    href={link.href}
-                    {...(link.external ? { target: "_blank", rel: "noreferrer" } : {})}
-                    className="w-fit break-words font-brand text-xl font-semibold text-white transition-colors hover:text-white/70 md:text-[1.7rem] md:leading-tight"
-                  >
-                    {link.text}
-                  </a>
-                ))}
+      {/* Title and contact cards | "Let's work together" | form. The three
+          columns stack on phones and tablets. */}
+      <section className="mx-auto grid max-w-7xl grid-cols-1 gap-y-14 px-6 py-16 md:py-20 lg:grid-cols-[240px_auto_minmax(0,1fr)] lg:items-center lg:gap-x-12 xl:grid-cols-[278px_auto_minmax(0,1fr)] xl:gap-x-14">
+        <RevealSection>
+          <div className="relative w-fit lg:w-full">
+            <h1 className="font-brand text-4xl font-semibold uppercase leading-tight text-white xl:text-5xl">
+              Contact Us
+            </h1>
+            <p className="mt-2 font-brand text-2xl font-semibold uppercase leading-tight text-white xl:text-[1.7rem]">
+              We'd love to hear
+              <br />
+              what you think
+            </p>
+            <span
+              aria-hidden="true"
+              className="absolute -right-7 -bottom-3 -top-1 w-[5px] bg-sani-500 lg:-right-6 xl:-right-8"
+            />
+          </div>
+
+          <div className="mt-7 grid grid-cols-1 gap-5 md:grid-cols-3 lg:grid-cols-1">
+            {contactInfo.map((item) => (
+              <div key={item.title} className="min-h-[182px] rounded-lg bg-[#797a7c] px-3 py-5">
+                <div className="flex h-11 items-center text-white">{item.icon}</div>
+                <h2 className="mt-3 font-brand text-[1.7rem] font-semibold uppercase leading-tight text-sani-500">
+                  {item.title}
+                </h2>
+                <div className={`flex flex-col ${item.small ? "gap-0.5" : "mt-1"}`}>
+                  {item.links.map((link) => (
+                    <a
+                      key={link.text}
+                      href={link.href}
+                      {...(link.external ? { target: "_blank", rel: "noreferrer" } : {})}
+                      className={`w-fit max-w-full break-words font-brand font-semibold leading-snug text-white underline-offset-4 hover:underline ${
+                        item.small ? "text-base" : "text-xl"
+                      }`}
+                    >
+                      {link.text}
+                    </a>
+                  ))}
+                </div>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </RevealSection>
 
-        <RevealSection>
-          <h2 className="font-brand text-3xl font-semibold uppercase text-white md:text-4xl">
-            Let's <span className="text-white/75">Work</span> Together
-          </h2>
+        <WorkTogetherTitle />
 
-          <form onSubmit={handleSubmit} className="mt-8" noValidate>
-            <div className="grid grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-2">
+        <RevealSection>
+          <form onSubmit={handleSubmit} noValidate>
+            <div className="grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-2 xl:gap-x-12">
               {formFields.map((field) => (
                 <div key={field.name} className={"wide" in field ? "sm:col-span-2" : undefined}>
                   <label htmlFor={`contact-${field.name}`} className={fieldLabel}>
@@ -164,7 +211,9 @@ const FindUsPage = () => {
                     autoComplete={"autoComplete" in field ? field.autoComplete : undefined}
                     value={form[field.name]}
                     onChange={(e) => update(field.name)(e.target.value)}
-                    className={fieldInput}
+                    className={`${fieldInput} h-[42px] rounded-lg ${
+                      field.type === "date" ? `${dateInput} ${form.date ? "" : dateInputEmpty}` : ""
+                    }`}
                   />
                 </div>
               ))}
@@ -174,16 +223,16 @@ const FindUsPage = () => {
                 </label>
                 <textarea
                   id="contact-message"
-                  rows={8}
+                  rows={5}
                   value={form.message}
                   onChange={(e) => update("message")(e.target.value)}
-                  className={`${fieldInput} resize-y`}
+                  className={`${fieldInput} resize-y rounded-2xl py-2.5`}
                 />
               </div>
             </div>
             <button
               type="submit"
-              className="mt-10 w-full border border-white/70 py-3 font-brand text-xs font-semibold uppercase tracking-wide text-white transition-colors hover:bg-white hover:text-black"
+              className="mt-6 h-[43px] w-full cursor-pointer rounded-xl border-[3px] border-[#797a7c] font-brand text-xl font-semibold uppercase leading-none text-sani-500 transition-colors hover:border-sani-500 hover:bg-sani-500 hover:text-black"
             >
               Submit
             </button>
