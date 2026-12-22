@@ -58,7 +58,7 @@ const Articles = () => {
   return (
     <section className="mb-32 md:mb-44">
       <RevealSection className="bg-black px-6 py-10 md:px-16 md:py-12">
-        <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-6 md:grid-cols-[1fr_auto_1fr]">
+        <div className="mx-auto grid max-w-page grid-cols-1 items-center gap-6 md:grid-cols-[1fr_auto_1fr]">
           <div className="flex items-center gap-2 justify-self-start">
             <span className="h-2 w-2 flex-none bg-white" />
             <span className="font-brand text-sm font-medium uppercase tracking-wide text-white">

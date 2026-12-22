@@ -73,7 +73,7 @@ const AccessoriesCategoriesPage = () => {
         onSearchChange={setSearch}
       />
 
-      <section className="mx-auto my-10 grid max-w-7xl grid-cols-1 gap-10 px-6 md:my-14 lg:grid-cols-[240px_1fr] lg:px-12">
+      <section className="mx-auto my-10 grid max-w-page grid-cols-1 gap-10 px-6 md:my-14 lg:grid-cols-[240px_1fr] lg:px-12">
         <aside className="lg:sticky lg:top-24 lg:self-start">
           {loading && <p className="text-sm text-white/60">Loading filters…</p>}
           {error && <p className="text-sm text-red-400">{error}</p>}

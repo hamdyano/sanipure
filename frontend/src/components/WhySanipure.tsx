@@ -17,7 +17,7 @@ const WhySanipure = () => {
     <section>
       {/* Each part rises in after the one before, like the photos below, and
           plays again whenever it scrolls back into view. */}
-      <div className="mx-auto max-w-7xl px-5 pb-16 pt-16 text-center md:px-10 md:pb-24 md:pt-28">
+      <div className="mx-auto max-w-page px-5 pb-16 pt-16 text-center md:px-10 md:pb-24 md:pt-28">
         <DirectionalReveal direction="up">
           <h2 className="font-brand text-5xl font-bold uppercase text-white md:text-7xl">
             Why Sanipure?
@@ -49,10 +49,10 @@ const WhySanipure = () => {
 
       <div className="relative pb-20 md:pb-32">
         {/* The middle photo stands taller than the two beside it; items-center
-            keeps the three lined up on their middles. On phones the row is
-            narrowed and the heights cut by the same amount, so the photos
-            come out smaller with the same proportions. */}
-        <div className="relative z-10 mx-auto grid max-w-[17rem] grid-cols-3 items-center gap-3 px-6 md:max-w-7xl md:gap-8 md:px-10">
+            keeps the three lined up on their middles. The photos keep their
+            shape at every screen size (4:5 beside, 2:3 in the middle) and grow
+            with the row, up to the site's width. */}
+        <div className="relative z-10 mx-auto grid max-w-page grid-cols-3 items-center gap-3 px-6 md:gap-6">
           {images.map((image, index) => (
             <DirectionalReveal key={image.alt} direction="up" delay={index * 0.1}>
               <div className="relative cursor-pointer transition-transform duration-500 ease-out hover:z-20 hover:scale-105">
@@ -60,9 +60,7 @@ const WhySanipure = () => {
                   src={image.src}
                   alt={image.alt}
                   className={`w-full rounded-2xl object-cover shadow-2xl ${
-                    index === 1
-                      ? "h-[18rem] md:h-[640px]"
-                      : "h-56 md:h-[520px]"
+                    index === 1 ? "aspect-[2/3]" : "aspect-[4/5]"
                   }`}
                 />
               </div>

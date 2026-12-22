@@ -104,7 +104,7 @@ const RequiredItems = ({ items }: { items: ProductRequiredItem[] }) => {
     <section>
       <ItemSectionTitle>Required Items</ItemSectionTitle>
 
-      <div className="mt-10 grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-10 grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {items.map((item, index) => (
           <ItemTile
             key={`${item.name}-${index}`}

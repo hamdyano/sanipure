@@ -48,7 +48,7 @@ const NewsArticlePage = () => {
         ))}
       </RevealSection>
 
-      <section className="mx-auto mb-24 max-w-7xl px-6 md:mb-32">
+      <section className="mx-auto mb-24 max-w-page px-6 md:mb-32">
         <h2 className="mb-8 font-brand text-2xl font-medium uppercase text-white md:text-3xl">
           More News
         </h2>

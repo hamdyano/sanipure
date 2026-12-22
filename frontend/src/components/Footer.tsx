@@ -154,8 +154,10 @@ const FooterColumn = ({
 const Footer = () => {
   return (
     <footer className="bg-black py-16 print:hidden">
-      <div className="container mx-auto grid grid-cols-1 gap-12 px-6 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
-        <div>
+      {/* The three link lists sit side by side under the brand from tablet
+          width, and beside it on desktops. */}
+      <div className="mx-auto grid w-full max-w-page grid-cols-1 gap-12 px-6 sm:grid-cols-3 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+        <div className="sm:col-span-3 lg:col-span-1">
           <img src={logo} alt="Sanipure" className="h-8 w-auto" />
 
           <h2 className="mt-8 text-2xl font-semibold text-white">
@@ -188,7 +190,7 @@ const Footer = () => {
         <FooterColumn title="Products" links={productLinks} />
       </div>
 
-      <div className="container mx-auto mt-16 grid grid-cols-1 gap-8 px-6 sm:grid-cols-3">
+      <div className="mx-auto mt-16 grid w-full max-w-page grid-cols-1 gap-8 px-6 sm:grid-cols-2 lg:grid-cols-4">
         {contactDetails.map((detail) => (
           <a
             key={detail.label}
@@ -216,7 +218,7 @@ const Footer = () => {
         ))}
       </div>
 
-      <div className="container mx-auto mt-16 border-t border-white/10 px-6 pt-6">
+      <div className="mx-auto mt-16 w-full max-w-page border-t border-white/10 px-6 pt-6">
         <p className="text-xs text-white/50">
           © {new Date().getFullYear()} Sanipure. All rights reserved.
           {/* Required by the licence (CC BY 4.0) of the free DB-IP database the

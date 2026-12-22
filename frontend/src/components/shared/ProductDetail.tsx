@@ -51,7 +51,7 @@ const productImage = (product: Product) => {
 const BackgroundPattern = () => (
   <div
     aria-hidden
-    className="pointer-events-none absolute left-1/2 top-24 -z-10 aspect-[3902/1456] w-[85vw] max-w-5xl -translate-x-1/2 bg-white/[0.08]"
+    className="pointer-events-none absolute left-1/2 top-24 -z-10 aspect-[3902/1456] w-[85vw] max-w-page -translate-x-1/2 bg-white/20"
     style={{
       maskImage: `url("${backgroundPattern}")`,
       WebkitMaskImage: `url("${backgroundPattern}")`,
@@ -168,7 +168,8 @@ const ProductDetail = ({
 
   return (
     <div className="relative overflow-hidden bg-black pb-20 md:pb-28">
-      <div className="relative mx-auto max-w-6xl px-4 pt-8 md:px-6 md:pt-10">
+      {/* The card is as wide as the site (max-w-page), lined up with the header. */}
+      <div className="relative mx-auto max-w-page px-4 pt-8 md:px-6 md:pt-10">
         <Link to={backPath} className="text-sm text-white/60 transition-colors hover:text-white">
           ← Back to {categoryLabel}
         </Link>
@@ -177,12 +178,12 @@ const ProductDetail = ({
         {/* Light gray card (#d2d3d5, inner panels #b7b8ba) so transparent PNG
             cut-outs of white sanitaryware sit straight on it, lifted by a drop
             shadow instead of a box of their own. */}
-        <section className="mt-4 grid grid-cols-1 gap-6 rounded-3xl bg-[#d2d3d5] p-5 [color-scheme:light] md:grid-cols-[96px_1fr] md:p-7 lg:grid-cols-[104px_1fr_minmax(280px,340px)] lg:gap-8">
+        <section className="mt-4 grid grid-cols-1 gap-6 rounded-3xl bg-[#d2d3d5] p-5 [color-scheme:light] md:grid-cols-[96px_1fr] md:p-7 lg:grid-cols-[104px_1fr_minmax(280px,340px)] lg:gap-8 xl:grid-cols-[104px_1fr_minmax(320px,400px)] xl:p-9">
           {/* Thumbnails: a row under the photo on phones, a column on the left otherwise. */}
           {gallery.length > 1 && (
             // -m-1 p-1: the scroll container clips everything outside its box, so
             // give the selected thumbnail's ring (2px + 2px offset) room to show.
-            <div className="order-2 -m-1 flex gap-3 overflow-x-auto p-1 md:order-none md:max-h-[468px] md:flex-col md:overflow-y-auto">
+            <div className="order-2 -m-1 flex gap-3 overflow-x-auto p-1 md:order-none md:max-h-[468px] md:flex-col md:overflow-y-auto xl:max-h-[548px] 2xl:max-h-[608px]">
               {gallery.map((image, index) => (
                 <button
                   key={`${image}-${index}`}
@@ -205,7 +206,7 @@ const ProductDetail = ({
 
           {/* Main photo */}
           <div
-            className={`order-1 flex h-72 items-center justify-center sm:h-80 md:order-none lg:h-[460px] ${
+            className={`order-1 flex h-72 items-center justify-center sm:h-80 md:order-none lg:h-[460px] xl:h-[540px] 2xl:h-[600px] ${
               gallery.length > 1 ? "" : "md:col-span-2 lg:col-span-2"
             }`}
           >
@@ -327,8 +328,8 @@ const ProductDetail = ({
         </section>
 
         {/* `isolate` keeps the pattern's -z-10 inside this block: above the
-            page's black, below the items. */}
-        <div className="relative isolate mx-auto mt-10 flex max-w-5xl flex-col gap-16 md:mt-12 md:gap-20">
+            page's black, below the items. As wide as the card above. */}
+        <div className="relative isolate mt-10 flex flex-col gap-16 md:mt-12 md:gap-20">
           {((display?.requiredItems?.length ?? 0) > 0 || recommendations.length > 0) && (
             <BackgroundPattern />
           )}
@@ -339,7 +340,7 @@ const ProductDetail = ({
           {recommendations.length > 0 && (
             <section>
               <ItemSectionTitle>Recommendation Items</ItemSectionTitle>
-              <div className="mt-10 grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="mt-10 grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 {recommendations.map((item) => (
                   <ItemTile
                     key={item.id}

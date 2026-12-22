@@ -222,21 +222,12 @@ const ResourcesPage = () => {
               <p className="mt-6 max-w-xl text-sm leading-relaxed text-white/80 md:text-base">
                 {active.summary}
               </p>
-              <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-                <Link
-                  to={requestLink(active)}
-                  className="rounded-full bg-white px-7 py-3 text-sm font-medium uppercase tracking-wide text-black transition-colors hover:bg-white/85"
-                >
-                  {active.cta}
-                </Link>
-                <button
-                  type="button"
-                  onClick={() => scrollToResource(active.id)}
-                  className="rounded-full border border-white/70 px-7 py-3 text-sm font-medium uppercase tracking-wide text-white transition-colors hover:bg-white hover:text-black"
-                >
-                  Learn More
-                </button>
-              </div>
+              <Link
+                to={requestLink(active)}
+                className="mt-8 rounded-full bg-white px-7 py-3 text-sm font-medium uppercase tracking-wide text-black transition-colors hover:bg-white/85"
+              >
+                {active.cta}
+              </Link>
             </motion.div>
           </AnimatePresence>
         </div>

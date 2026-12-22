@@ -21,6 +21,16 @@
   --color-sani-900: #5a3205;
 }
 
+/* The width of the site: header, footer and page sections all use it so
+   they line up. 1280px, and 1536px on screens wide enough for it, so big
+   monitors don't show wide empty bands down both sides. */
+@utility max-w-page {
+  max-width: 80rem;
+  @variant 2xl {
+    max-width: 96rem;
+  }
+}
+
 /* Slow push-in on the Design section background while a slide is showing. */
 @keyframes design-zoom {
   from {

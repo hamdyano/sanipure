@@ -187,7 +187,7 @@ const CatalogsPage = () => {
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_60%_at_50%_30%,transparent,rgba(0,0,0,0.6))]" />
         </div>
 
-      <section className="mx-auto max-w-7xl px-6 pb-24 pt-14 md:pb-32 md:pt-20 lg:px-12">
+      <section className="mx-auto max-w-page px-6 pb-24 pt-14 md:pb-32 md:pt-20 lg:px-12">
         <RevealSection>
           <nav aria-label="Breadcrumb" className="font-brand text-xs uppercase tracking-[0.2em] text-white/60">
             <Link to="/resources" className="transition-colors hover:text-white">

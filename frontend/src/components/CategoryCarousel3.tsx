@@ -137,7 +137,8 @@ const CategoryCarousel3 = () => {
         <div className={`${dotGrid} left-[4%] top-[12%] hidden h-40 w-40 md:block`} aria-hidden />
         <div className={`${dotGrid} bottom-[10%] right-[5%] hidden h-48 w-56 md:block`} aria-hidden />
 
-        {/* Side notes, outside the frame on wide screens */}
+        {/* Side notes, outside the frame. The frame is as wide as the site, so
+            only very wide screens have room for them beside it. */}
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={item.id}
@@ -145,13 +146,13 @@ const CategoryCarousel3 = () => {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -12 }}
             transition={{ duration: 0.35, ease: EASE }}
-            className="pointer-events-none absolute inset-y-0 left-0 right-0 hidden xl:block"
+            className="pointer-events-none absolute inset-y-0 left-0 right-0 hidden min-[1920px]:block"
           >
-            <div className="absolute left-[3vw] top-[30%] w-[13vw] max-w-[220px]">
+            <div className="absolute left-[2vw] top-[30%] w-[140px] min-[2200px]:w-[200px]">
               <p className="font-brand text-xs uppercase tracking-[0.2em] text-white/40">Good to know</p>
               <p className="mt-3 font-brand text-xs leading-relaxed text-white/70">{item.detail}</p>
             </div>
-            <div className="pointer-events-auto absolute right-[3vw] top-[30%] w-[13vw] max-w-[220px]">
+            <div className="pointer-events-auto absolute right-[2vw] top-[30%] w-[140px] min-[2200px]:w-[200px]">
               <p className="font-brand text-xs uppercase tracking-[0.2em] text-white/40">Explore</p>
               <p className="mt-3 font-brand text-xs leading-relaxed text-white/70">{item.name}</p>
               <Link
@@ -164,7 +165,8 @@ const CategoryCarousel3 = () => {
           </motion.div>
         </AnimatePresence>
 
-        <div className="relative mx-auto w-full px-4 md:w-[min(76vw,1100px)] md:px-0 xl:w-[min(66vw,1100px)]">
+        {/* The same width as the site and the photos above it (WhySanipure). */}
+        <div className="relative mx-auto w-full max-w-page px-4 md:px-6">
           {/* Top bar: section name and one tab per category. Seven tabs are
               too many to fit beside the heading, so they get their own row
               under it: spread across the frame on wide screens, wrapping on

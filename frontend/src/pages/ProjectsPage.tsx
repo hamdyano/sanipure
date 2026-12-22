@@ -204,7 +204,9 @@ const ProjectSlider = ({ category, project }: { category: string; project: Proje
 
   return (
     <div ref={ref} aria-roledescription="carousel" aria-label={project.name}>
-      <div className="relative h-[360px] w-full overflow-hidden md:h-[520px]">
+      {/* As tall as the screen under the header, but never taller than a
+          3:2 photo at this width, so the pictures show nearly whole. */}
+      <div className="relative h-[420px] w-full overflow-hidden sm:h-[min(calc(100svh-72px),66.6vw)] sm:min-h-[420px]">
         <AnimatePresence initial={false}>
           <motion.img
             key={slide.image}

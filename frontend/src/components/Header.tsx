@@ -92,7 +92,7 @@ const Header = () => {
       }
       transition={{ duration: 0.3, ease: "easeOut" }}
     >
-      <div className="container mx-auto flex items-center justify-between px-6 py-5">
+      <div className="mx-auto w-full max-w-page flex items-center justify-between px-6 py-5">
         <Link
           to="/"
           className="flex items-center"
@@ -101,7 +101,7 @@ const Header = () => {
           <img src={logo} alt="Sanipure" className="h-8 w-auto" />
         </Link>
 
-        <nav className="hidden md:block font-brand">
+        <nav className="hidden lg:block font-brand">
           <ul className="flex items-center gap-6">
             {navItems.map((item) => (
               <li key={item.to}>
@@ -174,7 +174,7 @@ const Header = () => {
           onClick={() => setIsOpen((prev) => !prev)}
           aria-label={isOpen ? "Close menu" : "Open menu"}
           aria-expanded={isOpen}
-          className="text-white md:hidden"
+          className="text-white lg:hidden"
         >
           {isOpen ? (
             <svg
@@ -201,7 +201,7 @@ const Header = () => {
       </div>
 
       <nav
-        className={`bg-black font-brand transition-[max-height] duration-300 ease-in-out md:hidden ${
+        className={`bg-black font-brand transition-[max-height] duration-300 ease-in-out lg:hidden ${
           isOpen
             ? "max-h-[calc(100dvh-4.5rem)] overflow-y-auto"
             : "max-h-0 overflow-hidden"

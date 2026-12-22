@@ -292,7 +292,7 @@ const NewsPage = () => {
         aria-labelledby="old-news-heading"
         className="scroll-mt-[72px] px-6 pb-24 pt-16 md:px-12 md:pb-32 md:pt-20"
       >
-        <div className="mx-auto max-w-7xl">
+        <div className="mx-auto max-w-page">
           <span className="block h-0.5 w-8 bg-white" />
           <h2
             id="old-news-heading"

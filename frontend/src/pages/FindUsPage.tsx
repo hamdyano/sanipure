@@ -152,7 +152,7 @@ const FindUsPage = () => {
 
       {/* Title and contact cards | "Let's work together" | form. The three
           columns stack on phones and tablets. */}
-      <section className="mx-auto grid max-w-7xl grid-cols-1 gap-y-14 px-6 py-16 md:py-20 lg:grid-cols-[240px_auto_minmax(0,1fr)] lg:items-center lg:gap-x-12 xl:grid-cols-[278px_auto_minmax(0,1fr)] xl:gap-x-14">
+      <section className="mx-auto grid max-w-page grid-cols-1 gap-y-14 px-6 py-16 md:py-20 lg:grid-cols-[240px_auto_minmax(0,1fr)] lg:items-center lg:gap-x-12 xl:grid-cols-[278px_auto_minmax(0,1fr)] xl:gap-x-14">
         <RevealSection>
           <div className="relative w-fit lg:w-full">
             <h1 className="font-brand text-4xl font-semibold uppercase leading-tight text-white xl:text-5xl">
@@ -240,7 +240,7 @@ const FindUsPage = () => {
         </RevealSection>
       </section>
 
-      <div className="mx-auto max-w-7xl px-6">
+      <div className="mx-auto max-w-page px-6">
         <hr className="border-white/60" />
       </div>
     </div>

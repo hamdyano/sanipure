@@ -23,7 +23,7 @@ const seeMoreClasses =
 /** One product in a product page's item grid: photo, name, code badge and "See More". */
 const ItemTile = ({ name, image, productCode, onSeeMore, to }: ItemTileProps) => (
   <div className="flex flex-col items-center">
-    <div className="flex h-40 w-full items-center justify-center md:h-44">
+    <div className="flex h-40 w-full items-center justify-center md:h-44 xl:h-52">
       {image ? (
         <img
           src={image}
@@ -34,7 +34,7 @@ const ItemTile = ({ name, image, productCode, onSeeMore, to }: ItemTileProps) =>
         <span className="text-xs text-white/30">No image</span>
       )}
     </div>
-    <div className="mt-4 w-full max-w-[220px]">
+    <div className="mt-4 w-full max-w-[220px] xl:max-w-[250px]">
       <h3 className="truncate font-brand text-lg font-semibold text-white" title={name}>
         {name}
       </h3>

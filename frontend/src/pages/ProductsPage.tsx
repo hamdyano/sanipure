@@ -204,7 +204,9 @@ const ProductsPage = () => {
                   </svg>
                 </div>
 
-                <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-6 sm:p-8">
+                {/* Name and text above "See More" until the tiles are wide enough for
+                    long names like "Washbasins" to sit beside the button. */}
+                <div className="absolute inset-x-0 bottom-0 flex flex-col items-start gap-4 p-6 sm:p-8 lg:flex-row lg:items-end lg:justify-between">
                   <div className="min-w-0">
                     <h2 className="font-brand text-4xl font-bold text-white md:text-5xl">
                       {category.headline}

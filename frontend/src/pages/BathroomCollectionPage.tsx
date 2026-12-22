@@ -121,7 +121,7 @@ const BathroomCollectionPage = () => {
         onSearchChange={setSearch}
       />
 
-      <div className="mx-auto max-w-7xl px-6 lg:px-12">
+      <div className="mx-auto max-w-page px-6 lg:px-12">
         <nav aria-label="Series" className="mt-10 flex flex-wrap gap-2 md:mt-14">
           {allSeries.map((series) => (
             <button
