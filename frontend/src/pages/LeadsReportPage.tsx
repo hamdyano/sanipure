@@ -118,8 +118,9 @@ const LeadsReportPage = () => {
 
   // Date filter: keeps only the products saved within [from, to] (whole days,
   // either end optional), and only the people who saved at least one of them.
-  const [dateFrom, setDateFrom] = useState("");
-  const [dateTo, setDateTo] = useState("");
+  // Opens on today's saves only; older ones show when other dates are picked.
+  const [dateFrom, setDateFrom] = useState(() => daysAgo(0));
+  const [dateTo, setDateTo] = useState(() => daysAgo(0));
   const isDateFiltered = dateFrom !== "" || dateTo !== "";
 
   const filteredLeads = useMemo(() => {
@@ -199,7 +200,8 @@ const LeadsReportPage = () => {
       <RevealSection className="bg-black px-6 pb-4 pt-20 text-center md:pt-28 print:hidden">
         <h1 className="text-4xl font-semibold text-white md:text-5xl">Sales Leads</h1>
         <p className="mx-auto mt-4 max-w-2xl text-lg text-white/70">
-          Everyone who saved a product to their wishlist, newest first.
+          Everyone who saved a product to their wishlist today, newest first.
+          Pick other dates below to see older leads.
         </p>
       </RevealSection>
 
@@ -321,7 +323,11 @@ const LeadsReportPage = () => {
             </p>
           ) : !filteredLeads?.length ? (
             <div className="p-8 text-center">
-              <p className="text-white/60">No products were saved in this date range.</p>
+              <p className="text-white/60">
+                {isPresetActive(DATE_PRESETS[0])
+                  ? "No new leads today yet."
+                  : "No products were saved in this date range."}
+              </p>
               <button
                 type="button"
                 onClick={() => {

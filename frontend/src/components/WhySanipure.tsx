@@ -47,12 +47,16 @@ const WhySanipure = () => {
         </DirectionalReveal>
       </div>
 
-      <div className="relative pb-20 md:pb-32">
+      <div className="relative overflow-x-clip pb-20 md:overflow-visible md:pb-32">
         {/* The middle photo stands taller than the two beside it; items-center
             keeps the three lined up on their middles. The photos keep their
-            shape at every screen size (4:5 beside, 2:3 in the middle) and grow
-            with the row, up to the site's width. */}
-        <div className="relative z-10 mx-auto grid max-w-page grid-cols-3 items-center gap-3 px-6 md:gap-6">
+            shape at every screen size (4:5 beside, 2:3 in the middle).
+            Phones: three across would leave each photo tiny, so the row is
+            made wider than the screen and centred. The middle photo is 56% of
+            the screen wide and the side photos run off the screen's edges
+            (overflow-x-clip cuts them there).
+            Tablets and up: the row fits the site's width as usual. */}
+        <div className="relative left-1/2 z-10 grid w-[calc(168vw+1.5rem)] -translate-x-1/2 grid-cols-3 items-center gap-3 md:left-0 md:mx-auto md:w-auto md:max-w-page md:translate-x-0 md:gap-6 md:px-6">
           {images.map((image, index) => (
             <DirectionalReveal key={image.alt} direction="up" delay={index * 0.1}>
               <div className="relative cursor-pointer transition-transform duration-500 ease-out hover:z-20 hover:scale-105">

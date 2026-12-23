@@ -90,13 +90,18 @@ const StorySlider = () => {
   const sliderRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const [current, setCurrent] = useState(0);
-  // Held still while a finger is on it, the mouse is dragging it, or
-  // keyboard focus is inside it.
+  // Held still while a finger is swiping it sideways, the mouse is dragging
+  // it, or keyboard focus is inside it. Up/down page scrolls that start on
+  // it don't count, or it would never move while someone reads.
   const [touching, setTouching] = useState(false);
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
   const [dragging, setDragging] = useState(false);
   const drag = useRef<{ x: number; scrollLeft: number; from: number } | null>(null);
   const [focused, setFocused] = useState(false);
-  const inView = useInView(sliderRef, { amount: 0.4 });
+  // On phones the slider is taller than the screen, so a share of its height
+  // can't be the test. It counts as on screen while any of it is in the
+  // middle 40% of the screen.
+  const inView = useInView(sliderRef, { margin: "-30% 0px -30% 0px" });
   const prefersReducedMotion = usePrefersReducedMotion();
 
   // Where the track has to scroll to for a slide to sit at its start.
@@ -178,12 +183,29 @@ const StorySlider = () => {
       ref={sliderRef}
       aria-roledescription="carousel"
       aria-label="What makes Sanipure different"
-      onTouchStart={() => {
-        markStarted();
-        setTouching(true);
+      onTouchStart={(event) => {
+        const touch = event.touches[0];
+        touchStart.current = { x: touch.clientX, y: touch.clientY };
       }}
-      onTouchEnd={() => setTouching(false)}
-      onTouchCancel={() => setTouching(false)}
+      onTouchMove={(event) => {
+        const start = touchStart.current;
+        if (!start || touching) return;
+        const touch = event.touches[0];
+        const dx = Math.abs(touch.clientX - start.x);
+        const dy = Math.abs(touch.clientY - start.y);
+        if (dx > 10 && dx > dy) {
+          markStarted();
+          setTouching(true);
+        }
+      }}
+      onTouchEnd={() => {
+        touchStart.current = null;
+        setTouching(false);
+      }}
+      onTouchCancel={() => {
+        touchStart.current = null;
+        setTouching(false);
+      }}
       onFocus={(event) => setFocused(event.target.matches(":focus-visible"))}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
