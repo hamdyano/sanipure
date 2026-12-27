@@ -178,19 +178,19 @@ const ProductDetail = ({
         {/* Light gray card (#d2d3d5, inner panels #b7b8ba) so transparent PNG
             cut-outs of white sanitaryware sit straight on it, lifted by a drop
             shadow instead of a box of their own. */}
-        <section className="mt-4 grid grid-cols-1 gap-6 rounded-3xl bg-[#d2d3d5] p-5 [color-scheme:light] md:grid-cols-[96px_1fr] md:p-7 lg:grid-cols-[104px_1fr_minmax(280px,340px)] lg:gap-8 xl:grid-cols-[104px_1fr_minmax(320px,400px)] xl:p-9">
+        <section className="mt-4 grid grid-cols-1 gap-6 rounded-3xl bg-[#d2d3d5] p-5 [color-scheme:light] md:grid-cols-[6rem_1fr] md:p-7 lg:grid-cols-[6.5rem_1fr_minmax(17.5rem,21.25rem)] lg:gap-8 xl:grid-cols-[6.5rem_1fr_minmax(20rem,25rem)] xl:p-9">
           {/* Thumbnails: a row under the photo on phones, a column on the left otherwise. */}
           {gallery.length > 1 && (
             // -m-1 p-1: the scroll container clips everything outside its box, so
             // give the selected thumbnail's ring (2px + 2px offset) room to show.
-            <div className="order-2 -m-1 flex gap-3 overflow-x-auto p-1 md:order-none md:max-h-[468px] md:flex-col md:overflow-y-auto xl:max-h-[548px] 2xl:max-h-[608px]">
+            <div className="order-2 -m-1 flex gap-3 overflow-x-auto p-1 md:order-none md:max-h-[29.25rem] md:flex-col md:overflow-y-auto xl:max-h-[34.25rem] 2xl:max-h-[38rem]">
               {gallery.map((image, index) => (
                 <button
                   key={`${image}-${index}`}
                   type="button"
                   onClick={() => pick(image, activeColor)}
                   aria-label={`Show photo ${index + 1}`}
-                  className={`h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-[#c4c5c8] ring-offset-2 ring-offset-[#d2d3d5] transition md:h-24 md:w-24 lg:h-[100px] lg:w-[100px] ${
+                  className={`h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-[#c4c5c8] ring-offset-2 ring-offset-[#d2d3d5] transition md:h-24 md:w-24 lg:h-[6.25rem] lg:w-[6.25rem] ${
                     activeImage === image ? "ring-2 ring-black/70" : "hover:ring-2 hover:ring-black/25"
                   }`}
                 >
@@ -206,7 +206,7 @@ const ProductDetail = ({
 
           {/* Main photo */}
           <div
-            className={`order-1 flex h-72 items-center justify-center sm:h-80 md:order-none lg:h-[460px] xl:h-[540px] 2xl:h-[600px] ${
+            className={`order-1 flex h-72 items-center justify-center sm:h-80 md:order-none lg:h-[28.75rem] xl:h-[33.75rem] 2xl:h-[37.5rem] ${
               gallery.length > 1 ? "" : "md:col-span-2 lg:col-span-2"
             }`}
           >
@@ -214,7 +214,7 @@ const ProductDetail = ({
               <img
                 src={activeImage}
                 alt={product.name}
-                className="max-h-full max-w-full object-contain drop-shadow-[0_22px_26px_rgba(0,0,0,0.28)]"
+                className="max-h-full max-w-full object-contain drop-shadow-[0_1.375rem_1.625rem_rgba(0,0,0,0.28)]"
               />
             ) : (
               <span className="text-sm text-black/50">No image</span>
@@ -245,7 +245,7 @@ const ProductDetail = ({
             )}
 
             {display?.colors && display.colors.length > 0 && (
-              <div className="mt-6 rounded-2xl bg-[#b7b8ba] p-4 shadow-[0_14px_30px_-12px_rgba(0,0,0,0.4)]">
+              <div className="mt-6 rounded-2xl bg-[#b7b8ba] p-4 shadow-[0_0.875rem_1.875rem_-0.75rem_rgba(0,0,0,0.4)]">
                 <p className="font-brand text-sm font-semibold text-black">Color / Finish</p>
                 <div className="mt-3 flex flex-wrap gap-2">
                   {display.colors.map((color, index) => {
@@ -265,7 +265,7 @@ const ProductDetail = ({
                         {color.image ? (
                           <img src={color.image} alt="" className="max-h-full max-w-full object-contain" />
                         ) : (
-                          <span className="text-[10px] font-semibold text-black/55">{color.name.slice(0, 2)}</span>
+                          <span className="text-[0.625rem] font-semibold text-black/55">{color.name.slice(0, 2)}</span>
                         )}
                       </button>
                     );
@@ -286,7 +286,7 @@ const ProductDetail = ({
 
             {display?.types && display.types.length > 0 && (
               <div className="mt-6">
-                <p className="text-[11px] font-bold uppercase tracking-wide text-black">Type</p>
+                <p className="text-[0.6875rem] font-bold uppercase tracking-wide text-black">Type</p>
                 <div className="mt-1.5 flex flex-wrap gap-2">
                   {display.types.map((type) => (
                     <span key={type} className="rounded-sm border border-black/40 px-3 py-1 text-xs text-black">
@@ -299,7 +299,7 @@ const ProductDetail = ({
 
             {display?.sizes && display.sizes.length > 0 && (
               <div className="mt-4">
-                <p className="text-[11px] font-bold uppercase tracking-wide text-black">Size</p>
+                <p className="text-[0.6875rem] font-bold uppercase tracking-wide text-black">Size</p>
                 <div className="mt-1.5 flex flex-wrap gap-2">
                   {toSizeEntries(display.sizes).map((size, index) => (
                     <span

@@ -89,7 +89,7 @@ const PieceCard = ({
         {piece.features?.map((feature) => (
           <span
             key={feature}
-            className="rounded-full border border-white/20 px-2.5 py-0.5 text-[11px] uppercase tracking-wide text-white/70"
+            className="rounded-full border border-white/20 px-2.5 py-0.5 text-[0.6875rem] uppercase tracking-wide text-white/70"
           >
             {feature}
           </span>

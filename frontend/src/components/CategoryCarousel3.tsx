@@ -9,7 +9,8 @@ interface CategorySlide extends CarouselCategory {
   /** Shown in giant faint letters behind the frame — kept to one short word,
    *  since at this size a long name would run far off the page. */
   ghost: string;
-  /** First sentence of the description, shown large on the photo. */
+  /** The category's tagline, or else the first sentence of its description,
+   *  shown large on the photo. */
   headline: string;
   /** The rest of the description, shown in the "Good to know" side note. */
   detail: string;
@@ -33,11 +34,15 @@ const splitDescription = (description: string) => {
   return { headline: description.slice(0, end + 1), detail: description.slice(end + 2) };
 };
 
-const items: CategorySlide[] = CATEGORIES.map((category) => ({
-  ...category,
-  ghost: GHOST_WORDS[category.id] ?? category.name.split(" ")[0],
-  ...splitDescription(category.description),
-}));
+const items: CategorySlide[] = CATEGORIES.map((category) => {
+  const { headline, detail } = splitDescription(category.description);
+  return {
+    ...category,
+    ghost: GHOST_WORDS[category.id] ?? category.name.split(" ")[0],
+    headline: category.tagline ?? headline,
+    detail,
+  };
+});
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -68,7 +73,7 @@ const ghostVariants: Variants = {
 };
 
 const dotGrid =
-  "pointer-events-none absolute bg-[radial-gradient(circle,rgba(255,255,255,0.22)_1px,transparent_1.5px)] [background-size:18px_18px]";
+  "pointer-events-none absolute bg-[radial-gradient(circle,rgba(255,255,255,0.22)_1px,transparent_1.5px)] [background-size:1.125rem_1.125rem]";
 
 const CategoryCarousel3 = () => {
   const sectionRef = useRef<HTMLElement>(null);
@@ -116,7 +121,7 @@ const CategoryCarousel3 = () => {
         ref={sectionRef}
         aria-roledescription="carousel"
         aria-labelledby="category-carousel-3-heading"
-        className="relative mb-20 flex min-h-[640px] w-full items-center overflow-hidden bg-black py-16 md:mb-28 md:h-screen md:py-0"
+        className="relative mb-20 flex min-h-[40rem] w-full items-center overflow-hidden bg-black py-16 md:mb-28 md:h-screen md:py-0"
       >
         {/* Giant faint word behind everything */}
         <AnimatePresence initial={false} custom={slide.direction}>
@@ -148,11 +153,11 @@ const CategoryCarousel3 = () => {
             transition={{ duration: 0.35, ease: EASE }}
             className="pointer-events-none absolute inset-y-0 left-0 right-0 hidden min-[1920px]:block"
           >
-            <div className="absolute left-[2vw] top-[30%] w-[140px] min-[2200px]:w-[200px]">
+            <div className="absolute left-[2vw] top-[30%] w-[8.75rem] min-[2200px]:w-[12.5rem]">
               <p className="font-brand text-xs uppercase tracking-[0.2em] text-white/40">Good to know</p>
               <p className="mt-3 font-brand text-xs leading-relaxed text-white/70">{item.detail}</p>
             </div>
-            <div className="pointer-events-auto absolute right-[2vw] top-[30%] w-[140px] min-[2200px]:w-[200px]">
+            <div className="pointer-events-auto absolute right-[2vw] top-[30%] w-[8.75rem] min-[2200px]:w-[12.5rem]">
               <p className="font-brand text-xs uppercase tracking-[0.2em] text-white/40">Explore</p>
               <p className="mt-3 font-brand text-xs leading-relaxed text-white/70">{item.name}</p>
               <Link
@@ -191,7 +196,7 @@ const CategoryCarousel3 = () => {
                   role="tab"
                   aria-selected={i === slide.index}
                   onClick={() => goTo(i, i >= slide.index ? 1 : -1)}
-                  className={`shrink-0 border-b pb-1 font-brand text-xs uppercase tracking-wide transition-colors md:text-[13px] ${
+                  className={`shrink-0 border-b pb-1 font-brand text-xs uppercase tracking-wide transition-colors md:text-[0.8125rem] ${
                     i === slide.index
                       ? "border-white text-white"
                       : "border-transparent text-white/45 hover:text-white/80"
@@ -204,7 +209,7 @@ const CategoryCarousel3 = () => {
           </div>
 
           {/* The frame */}
-          <div className="relative h-[68svh] max-h-[620px] min-h-[420px] [perspective:1600px]"
+          <div className="relative h-[68svh] max-h-[38.75rem] min-h-[26.25rem] [perspective:100rem]"
           >
             <span className="pointer-events-none absolute -inset-3 border border-white/10 md:-inset-5" aria-hidden />
             <span className="absolute -top-3 left-1/2 h-3 w-px bg-white/60 md:-top-5 md:h-5" aria-hidden />
@@ -230,7 +235,7 @@ const CategoryCarousel3 = () => {
                 </span>
 
                 <div className="absolute inset-0 flex flex-col justify-center px-5 md:px-10 lg:px-14">
-                  <h3 className="max-w-xl font-brand text-[clamp(40px,5.5vw,80px)] font-medium uppercase leading-[0.95] text-white">
+                  <h3 className="max-w-xl font-brand text-[clamp(2.5rem,5.5vw,5rem)] font-medium uppercase leading-[0.95] text-white">
                     {item.name}
                   </h3>
                   <p className="mt-4 max-w-md font-brand text-lg leading-snug text-white/90 md:text-2xl">
@@ -247,7 +252,7 @@ const CategoryCarousel3 = () => {
                   />
                   <Link
                     to={item.href}
-                    className="mt-3 inline-flex w-fit items-center gap-2 font-brand text-base text-white/90 [text-shadow:0_2px_12px_rgba(0,0,0,0.6)] hover:text-white md:text-lg"
+                    className="mt-3 inline-flex w-fit items-center gap-2 font-brand text-base text-white/90 [text-shadow:0_2px_0.75rem_rgba(0,0,0,0.6)] hover:text-white md:text-lg"
                   >
                     View All Products
                     <span aria-hidden>→</span>

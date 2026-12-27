@@ -4,8 +4,11 @@ import article1 from "../assets/articles photos/article 1.jpg";
 import article2 from "../assets/articles photos/article 2.jpg";
 import article3 from "../assets/articles photos/article 3.jpg";
 import article4 from "../assets/articles photos/article 4.jpg";
+import newsTerra from "../assets/News photos/news 1 web.jpg";
+import newsColors from "../assets/News photos/news 2 web.jpg";
+import newsConcealedFlush from "../assets/News photos/news 3 web.jpg";
 import washbasinGuideImage from "../assets/washbasins shop photos/Libra.jpg";
-import concealedTankImage from "../assets/categories photos/Concealed Flush tank.jpeg";
+import concealedTankImage from "../assets/categories photos/Concealed flush.jpeg";
 import toiletGuideImage from "../assets/toilets shop photos/Titan Wall Mounted.jpg";
 import bathtubGuideImage from "../assets/bathtubs shop photos/Halo.jpg";
 import careGuideImage from "../assets/washbasins shop photos/Harmony.jpg";
@@ -21,8 +24,53 @@ export interface NewsArticle {
   body: string[];
 }
 
-// Newest first. The four design articles keep the slugs the homepage's
-// Articles section already links to (/news/<slug>).
+// The four stories in the home page's news section, in the order shown there.
+// Each has its own page (/news/<slug>) but isn't listed on the News page. The
+// page shows the excerpt; add paragraphs to `body` for the full story.
+export const homeNewsArticles: NewsArticle[] = [
+  {
+    slug: "introducing-the-tera-collection",
+    category: "News",
+    date: "July 24, 2026",
+    title: "Introducing the Tera Collection",
+    excerpt:
+      "Discover our new sanitary ware collection, combining contemporary design, everyday functionality, and exceptional value.",
+    image: newsTerra,
+    body: [],
+  },
+  {
+    slug: "product-spotlight-design-meets-innovation",
+    category: "News",
+    date: "July 24, 2026",
+    title: "Product Spotlight: Design Meets Innovation",
+    excerpt:
+      "Discover one of Sanipure’s standout products, where distinctive design and thoughtful functionality come together.",
+    image: newsColors,
+    body: [],
+  },
+  {
+    slug: "coming-soon-new-concealed-flush",
+    category: "News",
+    date: "July 24, 2026",
+    title: "Coming Soon: Sanipure's New Concealed Flush",
+    excerpt:
+      "A new addition to our product portfolio, offering an integrated flushing solution for contemporary bathrooms.",
+    image: newsConcealedFlush,
+    body: [],
+  },
+  {
+    slug: "sanipure-at-tds-2027",
+    category: "News",
+    date: "July 24, 2026",
+    title: "Sanipure at TDS 2027",
+    excerpt:
+      "Get ready to discover our latest collections, product innovations, and a new exhibition experience at TDS 2027.",
+    image: article2,
+    body: [],
+  },
+];
+
+// The News page's slider. Newest first.
 export const newsArticles: NewsArticle[] = [
   {
     slug: "inside-the-sanipure-factory",
@@ -200,4 +248,4 @@ export const oldNewsArticles: NewsArticle[] = [
 ];
 
 export const getNewsArticle = (slug: string) =>
-  [...newsArticles, ...oldNewsArticles].find((article) => article.slug === slug);
+  [...homeNewsArticles, ...newsArticles, ...oldNewsArticles].find((article) => article.slug === slug);

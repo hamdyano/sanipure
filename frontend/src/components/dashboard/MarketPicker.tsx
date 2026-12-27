@@ -10,7 +10,7 @@ import {
 
 /** The small market tag on a dashboard card. */
 export const MarketBadge = ({ markets }: { markets: Market[] }) => (
-  <span className="mt-1 inline-block rounded-full border border-white/20 px-2 py-0.5 text-[10px] uppercase tracking-wide text-white/70">
+  <span className="mt-1 inline-block rounded-full border border-white/20 px-2 py-0.5 text-[0.625rem] uppercase tracking-wide text-white/70">
     {marketsLabel(markets)}
   </span>
 );
@@ -55,7 +55,7 @@ const MarketPicker = ({
           >
             <span
               aria-hidden
-              className={`flex h-4 w-4 items-center justify-center rounded-sm border text-[10px] leading-none ${
+              className={`flex h-4 w-4 items-center justify-center rounded-sm border text-[0.625rem] leading-none ${
                 active ? "border-black bg-black text-white" : "border-white/40"
               }`}
             >

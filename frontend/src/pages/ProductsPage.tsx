@@ -2,12 +2,12 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
 import RevealSection from "../components/shared/RevealSection";
 import DirectionalReveal from "../components/shared/DirectionalReveal";
-import washbasinsImage from "../assets/categories photos/Washbasins photo.jpg";
-import toiletsImage from "../assets/categories photos/Toilets photo.jpg";
-import bathtubsImage from "../assets/categories photos/Bathtubs photo.jpg";
-import accessoriesImage from "../assets/categories photos/Accessories photo.jpg";
-import publicBathroomsImage from "../assets/categories photos/Public Bathrooms photo.jpg";
-import bathroomCollectionImage from "../assets/categories photos/Bathroom collection photo.jpg";
+import washbasinsImage from "../assets/categories photos/Washbasins.jpeg";
+import toiletsImage from "../assets/categories photos/Toilets.jpeg";
+import bathtubsImage from "../assets/categories photos/Bathtubs.jpeg";
+import accessoriesImage from "../assets/categories photos/Furniture.jpeg";
+import publicBathroomsImage from "../assets/categories photos/Public bathroom.jpeg";
+import bathroomCollectionImage from "../assets/categories photos/Bathroom collection.jpeg";
 import concealedFlushTankImage from "../assets/categories photos/7th category.jpg";
 
 interface Category {
@@ -162,7 +162,7 @@ const ProductsPage = () => {
         </RevealSection>
       </section>
 
-      <section className="mx-auto my-16 grid max-w-[1600px] grid-cols-1 gap-6 px-6 md:my-20 md:grid-cols-2 md:gap-8 lg:px-10">
+      <section className="mx-auto my-16 grid max-w-[100rem] grid-cols-1 gap-6 px-6 md:my-20 md:grid-cols-2 md:gap-8 lg:px-10">
         {categories.map((category, index) => {
           const isRightColumn = index % 2 === 1;
           return (

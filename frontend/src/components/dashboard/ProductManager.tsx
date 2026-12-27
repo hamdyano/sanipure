@@ -924,7 +924,7 @@ const ProductManager = ({
                           className="h-14 w-14 rounded object-cover"
                         />
                       ) : (
-                        <div className="flex h-14 w-14 items-center justify-center rounded border border-white/10 text-[10px] text-white/30">
+                        <div className="flex h-14 w-14 items-center justify-center rounded border border-white/10 text-[0.625rem] text-white/30">
                           No photo
                         </div>
                       )}
@@ -961,11 +961,11 @@ const ProductManager = ({
                       className="h-20 w-20 rounded object-cover"
                     />
                   ) : (
-                    <div className="flex h-20 w-20 items-center justify-center rounded border border-white/10 text-[10px] text-white/30">
+                    <div className="flex h-20 w-20 items-center justify-center rounded border border-white/10 text-[0.625rem] text-white/30">
                       Empty
                     </div>
                   )}
-                  <label className="cursor-pointer text-center text-[11px] text-white/70 underline underline-offset-2 hover:text-white">
+                  <label className="cursor-pointer text-center text-[0.6875rem] text-white/70 underline underline-offset-2 hover:text-white">
                     {slot.preview ? "Replace" : "Add"}
                     <input
                       type="file"
@@ -978,7 +978,7 @@ const ProductManager = ({
                     <button
                       type="button"
                       onClick={() => clearGalleryImage(index)}
-                      className="text-[11px] text-white/40 hover:text-white/70"
+                      className="text-[0.6875rem] text-white/40 hover:text-white/70"
                     >
                       Remove
                     </button>
@@ -1233,11 +1233,11 @@ const ProductManager = ({
                         {slot.preview ? (
                           <img src={slot.preview} alt="" className="h-20 w-20 rounded object-cover" />
                         ) : (
-                          <div className="flex h-20 w-20 items-center justify-center rounded border border-white/10 text-[10px] text-white/30">
+                          <div className="flex h-20 w-20 items-center justify-center rounded border border-white/10 text-[0.625rem] text-white/30">
                             Empty
                           </div>
                         )}
-                        <label className="cursor-pointer text-center text-[11px] text-white/70 underline underline-offset-2 hover:text-white">
+                        <label className="cursor-pointer text-center text-[0.6875rem] text-white/70 underline underline-offset-2 hover:text-white">
                           {slot.preview ? "Replace" : "Add"}
                           <input
                             type="file"
@@ -1252,7 +1252,7 @@ const ProductManager = ({
                             onClick={() =>
                               setRequiredItemImage(itemIndex, slotIndex, { file: null, preview: null })
                             }
-                            className="text-[11px] text-white/40 hover:text-white/70"
+                            className="text-[0.6875rem] text-white/40 hover:text-white/70"
                           >
                             Remove
                           </button>

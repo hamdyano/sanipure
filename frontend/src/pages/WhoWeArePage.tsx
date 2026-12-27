@@ -322,12 +322,12 @@ const WhoWeArePage = () => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1], delay: 0.35 }}
         >
-          <h1 className="font-brand text-[clamp(40px,8vw,96px)] font-medium uppercase leading-[0.95] tracking-normal text-white">
+          <h1 className="font-brand text-[clamp(2.5rem,8vw,6rem)] font-medium uppercase leading-[0.95] tracking-normal text-white">
             Who
             <br />
             We Are
           </h1>
-          <div className="mt-5 h-[3px] w-24 bg-white" />
+          <div className="mt-5 h-[0.1875rem] w-24 bg-white" />
         </motion.div>
       </section>
 
@@ -360,7 +360,7 @@ const WhoWeArePage = () => {
                 />
                 <span
                   aria-hidden
-                  className={`absolute inset-x-0 bottom-0 h-[3px] bg-white transition-opacity duration-300 ${
+                  className={`absolute inset-x-0 bottom-0 h-[0.1875rem] bg-white transition-opacity duration-300 ${
                     isActive ? "opacity-100" : "opacity-0"
                   }`}
                 />

@@ -19,15 +19,39 @@
   --color-sani-600: #e07f0a;
   --color-sani-700: #b8680a;
   --color-sani-900: #5a3205;
+
+  /* Large-screen breakpoints, on top of Tailwind's sm–2xl (640–1536px).
+     3xl: Full HD desktop monitors at 100% scaling.
+     4xl: 27" 1440p monitors, and 4K monitors at 150% scaling. */
+  --breakpoint-3xl: 120rem; /* 1920px */
+  --breakpoint-4xl: 160rem; /* 2560px */
+}
+
+/* Large screens: the whole site scales up with the screen width.
+   Every size on the site is in rem (spacing, text, the page width, and the
+   arbitrary values like h-[35rem]), so growing the root font size grows all
+   of it together and the layout keeps the proportions it has at 1600px.
+   Up to 1600px wide this is exactly 16px, so laptops, tablets and phones
+   are unchanged. Then it rises 0.5px for every 100px of width:
+   1920px → ~17.6px, 2560px → ~20.8px, 3840px → 28px (the cap).
+   Media queries are unaffected: their rem always means the browser's
+   default 16px, not this value, so the breakpoints stay where they are. */
+html {
+  font-size: clamp(16px, calc(16px + (100vw - 1600px) * 0.005), 28px);
 }
 
 /* The width of the site: header, footer and page sections all use it so
    they line up. 1280px, and 1536px on screens wide enough for it, so big
-   monitors don't show wide empty bands down both sides. */
+   monitors don't show wide empty bands down both sides. Being rem, it also
+   grows with the root font size above: ~1690px on a 1920px screen. On 4xl
+   screens it widens a little more so the margins don't grow too wide. */
 @utility max-w-page {
   max-width: 80rem;
   @variant 2xl {
     max-width: 96rem;
+  }
+  @variant 4xl {
+    max-width: 104rem;
   }
 }
 

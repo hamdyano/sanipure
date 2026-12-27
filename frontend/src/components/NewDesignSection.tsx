@@ -3,68 +3,50 @@ import { Link } from "react-router-dom";
 import { AnimatePresence, MotionConfig, motion, useInView } from "motion/react";
 import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion";
 import { useSlideAutoplay } from "../hooks/useSlideAutoplay";
-import keplerImage from "../assets/washbasins shop photos/Kepler Furniture.jpg";
-import titanImage from "../assets/toilets shop photos/Titan Wall Mounted.jpg";
-import vegaImage from "../assets/washbasins shop photos/Vega Half Pedestal.jpg";
-import rosettaImage from "../assets/washbasins shop photos/Rosetta Half Pedestal.jpg";
-import completeImage from "../assets/bathtubs shop photos/hero section.jpg";
+import slide1 from "../assets/design partition photos/slide 1 web.jpg";
+import slide2 from "../assets/design partition photos/slide 2 web.jpg";
+import slide3 from "../assets/design partition photos/slide 3 web.jpg";
+import slide4 from "../assets/design partition photos/slide 4 web.jpg";
+import slide5 from "../assets/design partition photos/slide 5 web.jpg";
 
 interface DesignItem {
   id: string;
+  /** The title's two lines. */
   title: [string, string];
-  series: string;
-  caption: string;
-  pieces: string;
-  note: string;
+  text: string;
   image: string;
 }
 
-// Each design pairs pieces from the same series that exist in the catalogue.
 const designs: DesignItem[] = [
   {
-    id: "kepler",
-    title: ["The Art", "of Order"],
-    series: "Kepler",
-    caption: "Crisp, square forms",
-    pieces: "Furniture washbasin · Wall-mounted or close-coupled toilet",
-    note: "Matching pieces from the Kepler series",
-    image: keplerImage,
+    id: "spaces",
+    title: ["Shaping", "Better Spaces"],
+    text: "Designed for different lifestyles",
+    image: slide1,
   },
   {
-    id: "titan",
-    title: ["Bold by", "Design"],
-    series: "Titan",
-    caption: "Smooth, solid shapes",
-    pieces: "Furniture washbasin · Wall-mounted or close-coupled toilet",
-    note: "Matching pieces from the Titan series",
-    image: titanImage,
+    id: "elegance",
+    title: ["Elegance in", "Every Detail"],
+    text: "Thoughtful design. Refined aesthetics.",
+    image: slide2,
   },
   {
-    id: "vega",
-    title: ["Soft Curves,", "Warm Tones"],
-    series: "Vega",
-    caption: "Rounded comfort",
-    pieces: "Half-pedestal washbasin · Toilet & bidet",
-    note: "Matching pieces from the Vega series",
-    image: vegaImage,
+    id: "comfort",
+    title: ["Redefining", "Everyday Comfort"],
+    text: "Bringing comfort and elegance together.",
+    image: slide3,
   },
   {
-    id: "rosetta",
-    title: ["A Quiet", "Classic"],
-    series: "Rosetta",
-    caption: "Timeless, gentle lines",
-    pieces: "Half-pedestal washbasin · Wall-hung toilet",
-    note: "Matching pieces from the Rosetta series",
-    image: rosettaImage,
+    id: "engineered",
+    title: ["Engineered for", "Everyday Living"],
+    text: "Thoughtful solutions for everyday needs.",
+    image: slide4,
   },
   {
     id: "complete",
-    title: ["The Complete", "Bathroom"],
-    series: "Suite",
-    caption: "Basin, toilet & bathtub",
-    pieces: "Washbasin · Toilet · Bathtub",
-    note: "Pair any series with a Sanipure bathtub",
-    image: completeImage,
+    title: ["One Brand.", "Complete Solutions."],
+    text: "From washbasins and toilets to bathtubs and beyond.",
+    image: slide5,
   },
 ];
 
@@ -100,7 +82,7 @@ const NewDesignSection = () => {
         ref={sectionRef}
         aria-roledescription="carousel"
         aria-labelledby="design-heading"
-        className="relative mb-20 h-screen min-h-[600px] w-full overflow-hidden bg-black md:mb-28"
+        className="relative mb-20 h-screen min-h-[37.5rem] w-full overflow-hidden bg-black md:mb-28"
       >
         {/* Background: crossfades through a blur into the next design. */}
         <AnimatePresence initial={false}>
@@ -146,20 +128,13 @@ const NewDesignSection = () => {
                 >
                   Design
                 </h2>
-                <h3 className="mt-3 font-brand text-[clamp(34px,7vw,104px)] font-medium uppercase leading-[1] text-white">
+                <h3 className="mt-3 font-brand text-[clamp(2.125rem,7vw,6.5rem)] font-medium uppercase leading-[1] text-white">
                   <span className="block">{design.title[0]}</span>
-                  <span className="flex flex-wrap items-end gap-x-5">
-                    <span>{design.title[1]}</span>
-                    <span className="mb-[0.18em] block normal-case leading-none">
-                      <span className="block font-brand text-[clamp(22px,2.6vw,36px)] text-copper">
-                        {design.series}
-                      </span>
-                      <span className="mt-1 block font-brand text-xs tracking-normal text-white/70">
-                        {design.caption}
-                      </span>
-                    </span>
-                  </span>
+                  <span className="block">{design.title[1]}</span>
                 </h3>
+                <p className="mt-5 max-w-xl font-brand text-lg leading-snug text-white/90 md:mt-6 md:text-2xl">
+                  {design.text}
+                </p>
               </div>
             </motion.div>
           </AnimatePresence>
@@ -167,26 +142,12 @@ const NewDesignSection = () => {
 
         {/* Bottom band */}
         <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-6 border-t border-white/5 bg-black/40 px-6 py-6 backdrop-blur-[2px] md:px-16 md:py-8 lg:px-24">
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div
-              key={design.id}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.3, ease: EASE }}
-              className="min-w-0"
-            >
-              <p className="max-w-xs font-brand text-xs font-medium uppercase leading-snug tracking-wide text-white md:max-w-sm md:text-sm">
-                {design.pieces}
-              </p>
-              <p className="mt-2 text-xs text-white/60">
-                {design.note} ·{" "}
-                <Link to="/products" className="text-white/80 underline-offset-4 hover:text-white hover:underline">
-                  Explore products
-                </Link>
-              </p>
-            </motion.div>
-          </AnimatePresence>
+          <Link
+            to="/products"
+            className="font-brand text-sm font-medium uppercase tracking-wide text-white underline-offset-4 hover:underline"
+          >
+            Explore products
+          </Link>
 
           <div className="flex shrink-0 items-center gap-6">
             <div className="hidden items-center gap-4 sm:flex">
@@ -195,7 +156,7 @@ const NewDesignSection = () => {
                   key={item.id}
                   type="button"
                   onClick={() => goTo(i)}
-                  aria-label={`Show the ${item.series} design`}
+                  aria-label={`Show slide ${i + 1}: ${item.title.join(" ")}`}
                   aria-current={i === index}
                   className={`border-b pb-1 font-brand text-sm transition-colors ${
                     i === index

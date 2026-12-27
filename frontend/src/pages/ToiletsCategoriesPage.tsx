@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import CategoryPageHeader from "../components/shared/CategoryPageHeader";
 import FilterSidebar from "../components/shared/FilterSidebar";
 import heroImage from "../assets/toilets shop photos/hero section.jpg";
-import toiletsImage from "../assets/categories photos/Toilets photo.jpg";
+import toiletsImage from "../assets/categories photos/Toilets.jpeg";
 import type { Product } from "../api/clientApi";
 import { useCatalog } from "../lib/useCatalog";
 import WishlistButton from "../components/shared/WishlistButton";
@@ -71,7 +71,7 @@ const ToiletsCategoriesPage = () => {
         onSearchChange={setSearch}
       />
 
-      <section className="mx-auto my-10 grid max-w-page grid-cols-1 gap-10 px-6 md:my-14 lg:grid-cols-[240px_1fr] lg:px-12">
+      <section className="mx-auto my-10 grid max-w-page grid-cols-1 gap-10 px-6 md:my-14 lg:grid-cols-[15rem_1fr] lg:px-12">
         <aside className="lg:sticky lg:top-24 lg:self-start">
           {loading && <p className="text-sm text-white/60">Loading filters…</p>}
           {error && <p className="text-sm text-red-400">{error}</p>}
@@ -148,7 +148,7 @@ const ToiletsCategoriesPage = () => {
                                 className="h-full w-full object-cover"
                               />
                             ) : (
-                              <span className="flex h-full w-full items-center justify-center bg-white/10 text-[8px] text-white/60">
+                              <span className="flex h-full w-full items-center justify-center bg-white/10 text-[0.5rem] text-white/60">
                                 {color.name.slice(0, 2)}
                               </span>
                             )}
@@ -172,7 +172,7 @@ const ToiletsCategoriesPage = () => {
                     <img
                       src={typeof product.image === "string" ? product.image : toiletsImage}
                       alt={product.name}
-                      className="h-full w-full object-contain drop-shadow-[0_12px_20px_rgba(0,0,0,0.55)]"
+                      className="h-full w-full object-contain drop-shadow-[0_0.75rem_1.25rem_rgba(0,0,0,0.55)]"
                     />
                   </Link>
                 </div>

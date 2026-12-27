@@ -88,7 +88,7 @@ const Header = () => {
       animate={
         prefersReducedMotion
           ? { y: 0, opacity: 1 }
-          : { y: visible ? 0 : -100, opacity: visible ? 1 : 0 }
+          : { y: visible ? 0 : "-100%", opacity: visible ? 1 : 0 }
       }
       transition={{ duration: 0.3, ease: "easeOut" }}
     >

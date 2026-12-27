@@ -15,7 +15,7 @@ const NewsArticlePage = () => {
     <div className={HERO_FADE_PAGE}>
       {/* The photo darkens toward the title, then fades out past the bottom
           of the hero (lib/heroFade.ts). */}
-      <section className="relative flex h-[60svh] min-h-[420px] items-end">
+      <section className="relative flex h-[60svh] min-h-[26.25rem] items-end">
         <div className={HERO_FADE_LAYER}>
           <img src={article.image} alt="" className="h-full w-full object-cover" />
           <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgba(0,0,0,0.1)_0%,rgba(0,0,0,0.4)_30%,rgba(0,0,0,0.85)_58%)]" />
@@ -25,7 +25,7 @@ const NewsArticlePage = () => {
           <p className="mt-3 font-brand text-sm text-white/90 md:text-base">
             {article.category} · {article.date}
           </p>
-          <h1 className="mt-2 font-brand text-[clamp(36px,5.5vw,72px)] font-medium uppercase leading-[0.95] text-white">
+          <h1 className="mt-2 font-brand text-[clamp(2.25rem,5.5vw,4.5rem)] font-medium uppercase leading-[0.95] text-white">
             {article.title}
           </h1>
         </RevealSection>

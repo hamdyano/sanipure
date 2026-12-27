@@ -1,43 +1,7 @@
 import { Link } from "react-router-dom";
 import RevealSection from "./shared/RevealSection";
 import DirectionalReveal from "./shared/DirectionalReveal";
-import article1 from "../assets/articles photos/article 1.jpg";
-import article2 from "../assets/articles photos/article 2.jpg";
-import article3 from "../assets/articles photos/article 3.jpg";
-import article4 from "../assets/articles photos/article 4.jpg";
-
-const articles = [
-  {
-    title: "Modern Black Bathroom Design",
-    excerpt:
-      "Sleek dark tiles and floating fixtures for a bold, contemporary look.",
-    image: article1,
-    to: "/news/modern-black-bathroom-design",
-  },
-  {
-    title: "Spa-Like Bathroom Ideas",
-    excerpt:
-      "Warm wood, natural stone, and calm tones to bring spa comfort home.",
-    image: article2,
-    to: "/news/spa-like-bathroom-ideas",
-  },
-  {
-    title: "Minimalist Bathroom Design",
-    excerpt:
-      "Clean lines and quiet palettes that let quality fittings stand out.",
-    image: article3,
-    to: "/news/minimalist-bathroom-design",
-  },
-  {
-    title: "Stone & Wood Bathroom Trends",
-    excerpt:
-      "Textured stone walls paired with warm wood vanities for depth.",
-    image: article4,
-    to: "/news/stone-wood-bathroom-trends",
-  },
-];
-
-const date = "July 24, 2026";
+import { homeNewsArticles } from "../data/news";
 
 // "Read More" buttons throughout this section share a distinctive
 // ticket-stub look: straight horizontal borders top/bottom, with the two
@@ -58,21 +22,21 @@ const Articles = () => {
   return (
     <section className="mb-32 md:mb-44">
       <RevealSection className="bg-black px-6 py-10 md:px-16 md:py-12">
-        <div className="mx-auto grid max-w-page grid-cols-1 items-center gap-6 md:grid-cols-[1fr_auto_1fr]">
+        <div className="mx-auto grid max-w-page grid-cols-1 items-center gap-6 lg:grid-cols-[1fr_auto_1fr]">
           <div className="flex items-center gap-2 justify-self-start">
             <span className="h-2 w-2 flex-none bg-white" />
             <span className="font-brand text-sm font-medium uppercase tracking-wide text-white">
-              Latest News & Updates
+              News & Insights
             </span>
           </div>
 
-          <h2 className="max-w-2xl text-center font-brand text-2xl font-medium uppercase text-white md:text-3xl">
-            Stay informed with our latest news and décor tips.
+          <h2 className="whitespace-nowrap text-center font-brand text-[3.6vw] font-medium uppercase text-white md:text-2xl xl:text-3xl">
+            Inspiration, Innovation & the Latest from Sanipure
           </h2>
 
           <Link
             to="/news"
-            className={`${slashButtonClasses} justify-self-start md:justify-self-end`}
+            className={`${slashButtonClasses} justify-self-start lg:justify-self-end`}
           >
             Read More
           </Link>
@@ -80,17 +44,17 @@ const Articles = () => {
       </RevealSection>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
-        {articles.map((article, index) => {
+        {homeNewsArticles.map((article, index) => {
           const cardDelay = index * 0.12;
           return (
             <DirectionalReveal
-              key={article.title}
+              key={article.slug}
               direction={cardDirections[index % cardDirections.length]}
               delay={cardDelay}
             >
               <Link
-                to={article.to}
-                className="group relative block h-[420px] overflow-hidden md:h-[500px] lg:h-[560px]"
+                to={`/news/${article.slug}`}
+                className="group relative block h-[26.25rem] overflow-hidden md:h-[31.25rem] lg:h-[35rem]"
               >
                 <img
                   src={article.image}
@@ -105,7 +69,7 @@ const Articles = () => {
                 >
                   <div className="flex items-center justify-between font-brand text-xs text-white/70">
                     <span>Sanipure</span>
-                    <span>{date}</span>
+                    <span>{article.date}</span>
                   </div>
 
                   <h3 className="font-brand text-lg font-medium uppercase text-white">

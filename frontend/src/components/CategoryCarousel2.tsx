@@ -178,7 +178,7 @@
 //         initial={false}
 //         animate={{ opacity: isVisible ? 1 : 0 }}
 //         transition={SLIDE_TRANSITION}
-//         className="absolute inset-0 overflow-hidden rounded-sm bg-neutral-900 shadow-[0_30px_60px_-20px_rgba(0,0,0,0.9)]"
+//         className="absolute inset-0 overflow-hidden rounded-sm bg-neutral-900 shadow-[0_1.875rem_3.75rem_-1.25rem_rgba(0,0,0,0.9)]"
 //         style={{ x: shift, rotateY: turn, rotateX: lean }}
 //       >
 //         {/* Parallax: the photo is wider than its card and slides against the
@@ -213,7 +213,7 @@
 //           initial={false}
 //           animate={{ opacity: isActive ? 1 : 0 }}
 //           transition={{ duration: 0.4, delay: isActive ? 0.3 : 0 }}
-//           className="absolute right-3 top-3 border border-white/40 bg-black/20 px-2.5 py-1 font-brand text-[11px] tracking-wider text-white backdrop-blur-sm"
+//           className="absolute right-3 top-3 border border-white/40 bg-black/20 px-2.5 py-1 font-brand text-[0.6875rem] tracking-wider text-white backdrop-blur-sm"
 //         >
 //           {counter}
 //         </motion.span>
@@ -457,7 +457,7 @@
 //                 exit={{ opacity: 0, y: -14, transition: { duration: 0.25, ease: EASE } }}
 //                 transition={{ duration: 0.55, ease: EASE }}
 //               >
-//                 <h3 className="font-brand text-[clamp(30px,5vw,64px)] font-bold uppercase leading-[0.95] tracking-wide text-white [text-shadow:0_4px_24px_rgba(0,0,0,0.6)]">
+//                 <h3 className="font-brand text-[clamp(1.875rem,5vw,4rem)] font-bold uppercase leading-[0.95] tracking-wide text-white [text-shadow:0_0.25rem_1.5rem_rgba(0,0,0,0.6)]">
 //                   {category.name}
 //                 </h3>
 //                 <motion.span
@@ -469,7 +469,7 @@
 //                 />
 //                 <Link
 //                   to={category.href}
-//                   className="pointer-events-auto mt-3 inline-flex items-center gap-2 font-brand text-base text-white/90 [text-shadow:0_2px_12px_rgba(0,0,0,0.6)] hover:text-white md:text-lg"
+//                   className="pointer-events-auto mt-3 inline-flex items-center gap-2 font-brand text-base text-white/90 [text-shadow:0_2px_0.75rem_rgba(0,0,0,0.6)] hover:text-white md:text-lg"
 //                 >
 //                   View All Products
 //                   <span aria-hidden>→</span>

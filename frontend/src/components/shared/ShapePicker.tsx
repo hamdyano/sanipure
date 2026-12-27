@@ -14,14 +14,14 @@ const ShapeIcon = ({ shape }: { shape: string }) => {
     case "circular":
       return <span aria-hidden="true" className={`${base} h-5 w-5 rounded-full`} />;
     case "square":
-      return <span aria-hidden="true" className={`${base} h-5 w-5 rounded-[3px]`} />;
+      return <span aria-hidden="true" className={`${base} h-5 w-5 rounded-[0.1875rem]`} />;
     case "edge":
       return <span aria-hidden="true" className={`${base} h-5 w-5`} />;
     case "rectangular":
-      return <span aria-hidden="true" className={`${base} h-4 w-6 rounded-[3px]`} />;
+      return <span aria-hidden="true" className={`${base} h-4 w-6 rounded-[0.1875rem]`} />;
     case "with side":
       return (
-        <span aria-hidden="true" className={`${base} flex h-4 w-6 justify-end rounded-[3px]`}>
+        <span aria-hidden="true" className={`${base} flex h-4 w-6 justify-end rounded-[0.1875rem]`}>
           <span className="h-full w-2 border-l-2 border-current" />
         </span>
       );

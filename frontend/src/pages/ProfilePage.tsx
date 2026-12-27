@@ -182,7 +182,7 @@ const Field = ({ label, hint, children }: { label: string; hint?: ReactNode; chi
 // One detail in the account grid: tiny label, value, or "Not added yet".
 const DetailCard = ({ label, value }: { label: string; value: string | null }) => (
   <div className="rounded-lg border border-white/10 bg-[#13110f]/80 px-5 py-4">
-    <p className="text-[11px] uppercase tracking-[0.15em] text-white/40">{label}</p>
+    <p className="text-[0.6875rem] uppercase tracking-[0.15em] text-white/40">{label}</p>
     <p className={`mt-1.5 break-words text-sm ${value ? "text-white" : "text-white/30"}`}>
       {value || "Not added yet"}
     </p>
@@ -211,7 +211,7 @@ const ContactItem = ({
       <span className="max-w-[11rem] truncate text-xs text-white/80" title={value ?? undefined}>
         {value || "Not added"}
       </span>
-      <span className="text-[10px] text-white/40">{label}</span>
+      <span className="text-[0.625rem] text-white/40">{label}</span>
     </>
   );
   const classes = "flex min-w-[5.5rem] flex-col items-center gap-1 px-2 py-1";
@@ -363,7 +363,7 @@ const ProfilePage = () => {
         style={{
           backgroundImage:
             "linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px)",
-          backgroundSize: "56px 56px",
+          backgroundSize: "3.5rem 3.5rem",
         }}
       />
       <div

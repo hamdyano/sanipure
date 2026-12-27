@@ -6,8 +6,8 @@ import toast from "react-hot-toast";
 
 const baseStyle = {
   borderRadius: "9999px",
-  padding: "12px 20px",
-  fontSize: "14px",
+  padding: "0.75rem 1.25rem",
+  fontSize: "0.875rem",
   fontWeight: 500,
 };
 

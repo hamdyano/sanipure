@@ -69,17 +69,17 @@ const CatalogCard = ({ catalog }: { catalog: Catalog }) => (
   <article className="group flex flex-col">
     {/* The backdrop: a lighter band over the top half with the giant word
         running off both edges, the darker lower half, and the vertical label. */}
-    <div className="relative aspect-[4/5] overflow-hidden bg-[#141416] shadow-[0_24px_60px_rgba(0,0,0,0.55)]">
+    <div className="relative aspect-[4/5] overflow-hidden bg-[#141416] shadow-[0_1.5rem_3.75rem_rgba(0,0,0,0.55)]">
       <div className="absolute inset-x-0 top-0 h-[46%] bg-[#2c2c2f]" aria-hidden />
       <span
         aria-hidden
-        className="pointer-events-none absolute left-1/2 top-[7%] -translate-x-1/2 select-none whitespace-nowrap font-brand text-[clamp(72px,9vw,150px)] font-bold uppercase leading-none text-white/[0.06]"
+        className="pointer-events-none absolute left-1/2 top-[7%] -translate-x-1/2 select-none whitespace-nowrap font-brand text-[clamp(4.5rem,9vw,9.375rem)] font-bold uppercase leading-none text-white/[0.06]"
       >
         {catalog.word}
       </span>
       <span
         aria-hidden
-        className="absolute left-4 top-[16%] rotate-180 font-brand text-[10px] uppercase tracking-[0.35em] text-white/55 [writing-mode:vertical-rl] md:left-5"
+        className="absolute left-4 top-[16%] rotate-180 font-brand text-[0.625rem] uppercase tracking-[0.35em] text-white/55 [writing-mode:vertical-rl] md:left-5"
       >
         Catalog
       </span>
@@ -87,7 +87,7 @@ const CatalogCard = ({ catalog }: { catalog: Catalog }) => (
       {/* The catalog itself, standing like a printed book: a soft shadow
           under it and a shaded spine down its left edge. Lifts on hover. */}
       <div className="absolute left-1/2 top-1/2 w-[50%] -translate-x-1/2 -translate-y-1/2 transition-transform duration-500 ease-out group-hover:-translate-y-[53%] group-hover:scale-[1.03]">
-        <div className="relative aspect-[210/297] shadow-[0_30px_50px_rgba(0,0,0,0.6),0_8px_16px_rgba(0,0,0,0.45)]">
+        <div className="relative aspect-[210/297] shadow-[0_1.875rem_3.125rem_rgba(0,0,0,0.6),0_0.5rem_1rem_rgba(0,0,0,0.45)]">
           <img src={catalog.cover} alt="" loading="lazy" className="h-full w-full object-cover" />
           <span
             aria-hidden

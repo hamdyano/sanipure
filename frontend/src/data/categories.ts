@@ -1,10 +1,10 @@
-import washbasinsImage from "../assets/categories photos/Washbasins photo.jpg";
-import toiletsImage from "../assets/categories photos/Toilets photo.jpg";
-import bathtubsImage from "../assets/categories photos/Bathtubs photo.jpg";
-import accessoriesImage from "../assets/categories photos/Accessories photo.jpg";
-import publicBathroomsImage from "../assets/categories photos/Public Bathrooms photo.jpg";
-import bathroomCollectionImage from "../assets/categories photos/Bathroom collection photo.jpg";
-import concealedFlushTankImage from "../assets/categories photos/Concealed Flush tank.jpeg";
+import washbasinsImage from "../assets/categories photos/Washbasins.jpeg";
+import toiletsImage from "../assets/categories photos/Toilets.jpeg";
+import bathtubsImage from "../assets/categories photos/Bathtubs.jpeg";
+import accessoriesImage from "../assets/categories photos/Furniture.jpeg";
+import publicBathroomsImage from "../assets/categories photos/Public bathroom.jpeg";
+import bathroomCollectionImage from "../assets/categories photos/Bathroom collection.jpeg";
+import concealedFlushTankImage from "../assets/categories photos/Concealed flush.jpeg";
 
 export interface CarouselCategory {
   id: string;
@@ -14,6 +14,9 @@ export interface CarouselCategory {
   /** The category's own product page (with filters), for the categories
    *  that have one so far. */
   shopHref?: string;
+  /** Short line shown large under the name in the home page's slider. Without
+   *  one, the slider shows the first sentence of the description. */
+  tagline?: string;
   /** Same wording as the category's card on the Products page. */
   description: string;
 }
@@ -28,6 +31,7 @@ export const CATEGORIES: CarouselCategory[] = [
     image: washbasinsImage,
     href: "/products/washbasins",
     shopHref: "/products/washbasins/categories",
+    tagline: "Elegance in every detail.",
     description:
       "Explore a diverse range of washbasins made to bring character and elegance to every bathroom. Find the shape, size, and finish that suit your space.",
   },
@@ -37,6 +41,7 @@ export const CATEGORIES: CarouselCategory[] = [
     image: toiletsImage,
     href: "/products/toilets",
     shopHref: "/products/toilets/categories",
+    tagline: "Comfort meets performance.",
     description:
       "Discover toilets that combine refined design with advanced functionality. From rimless designs to water-saving flushing technologies, find solutions for everyday performance and lasting comfort.",
   },
@@ -46,6 +51,7 @@ export const CATEGORIES: CarouselCategory[] = [
     image: bathtubsImage,
     href: "/products/bathtubs",
     shopHref: "/products/bathtubs/categories",
+    tagline: "Designed for moments of relaxation.",
     description:
       "Create a space dedicated to relaxation with our bathtubs. Discover a selection of refined forms and premium finishes designed to elevate the bathing experience.",
   },
@@ -64,6 +70,7 @@ export const CATEGORIES: CarouselCategory[] = [
     image: publicBathroomsImage,
     href: "/products/public-bathrooms",
     shopHref: "/products/public-bathrooms/categories",
+    tagline: "Practical solutions for high-traffic spaces.",
     description:
       "Check our durable, practical solutions designed specifically for high-traffic public and commercial spaces. Our range combines reliable performance, hygiene-focused designs, and functionality to meet demanding everyday environments.",
   },
@@ -73,6 +80,7 @@ export const CATEGORIES: CarouselCategory[] = [
     image: bathroomCollectionImage,
     href: "/products/bathroom-collection",
     shopHref: "/products/bathroom-collection/categories",
+    tagline: "Complete solutions for harmonious spaces.",
     description:
       "Discover complete bathroom collections where every element is designed to work together seamlessly. Explore coordinated designs that create a distinctive bathroom aesthetic.",
   },
@@ -82,6 +90,7 @@ export const CATEGORIES: CarouselCategory[] = [
     image: concealedFlushTankImage,
     href: "/products/concealed-flush-tank",
     shopHref: "/products/concealed-flush-tank/categories",
+    tagline: "Seamless design. Reliable performance.",
     description:
       "Keep your bathroom clean and clutter-free with concealed flush tanks hidden neatly inside the wall. Enjoy quiet, water-efficient flushing and more usable space, paired with a sleek finish that suits any modern design.",
   },

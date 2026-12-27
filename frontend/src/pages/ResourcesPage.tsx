@@ -121,8 +121,8 @@ const ResourcesPage = () => {
   // stay on one line on phones.
   const wordSize =
     active.word.length > 8
-      ? "text-[clamp(44px,10vw,160px)]"
-      : "text-[clamp(56px,13vw,200px)]";
+      ? "text-[clamp(2.75rem,10vw,10rem)]"
+      : "text-[clamp(3.5rem,13vw,12.5rem)]";
 
   return (
     <div className={`${HERO_FADE_PAGE} bg-black`}>
@@ -140,7 +140,7 @@ const ResourcesPage = () => {
         }}
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
-        className="relative h-[calc(100svh-72px)] min-h-[560px] overflow-x-clip"
+        className="relative h-[calc(100svh-4.5rem)] min-h-[35rem] overflow-x-clip"
       >
         <h1 className="sr-only">Resources</h1>
 
@@ -215,7 +215,7 @@ const ResourcesPage = () => {
                 {pad(activeIndex + 1)} — {active.eyebrow}
               </p>
               <h2
-                className={`mt-3 whitespace-nowrap font-brand font-bold uppercase leading-[0.9] tracking-tight text-white [text-shadow:0_6px_40px_rgba(0,0,0,0.35)] ${wordSize}`}
+                className={`mt-3 whitespace-nowrap font-brand font-bold uppercase leading-[0.9] tracking-tight text-white [text-shadow:0_0.375rem_2.5rem_rgba(0,0,0,0.35)] ${wordSize}`}
               >
                 {active.word}
               </h2>
@@ -260,7 +260,7 @@ const ResourcesPage = () => {
           <button
             type="button"
             onClick={() => scrollToResource("all-resources")}
-            className="group flex flex-col items-center gap-1 justify-self-center whitespace-nowrap font-brand text-[11px] uppercase tracking-[0.25em] text-white/70 transition-colors hover:text-white"
+            className="group flex flex-col items-center gap-1 justify-self-center whitespace-nowrap font-brand text-[0.6875rem] uppercase tracking-[0.25em] text-white/70 transition-colors hover:text-white"
           >
             All Resources
             <svg

@@ -30,7 +30,7 @@ const contactInfo: {
   {
     title: "Email",
     icon: (
-      <svg viewBox="0 0 44 34" aria-hidden="true" className="h-[34px] w-11">
+      <svg viewBox="0 0 44 34" aria-hidden="true" className="h-[2.125rem] w-11">
         <rect width="44" height="34" rx="5" fill="currentColor" />
         <path
           d="M1.5 2.5 22 19 42.5 2.5M1.5 31.5 16.5 14.6M42.5 31.5 27.5 14.6"
@@ -54,7 +54,7 @@ const contactInfo: {
   {
     title: "Location",
     icon: (
-      <svg viewBox="5 2 14 20" fill="currentColor" aria-hidden="true" className="h-11 w-[31px]">
+      <svg viewBox="5 2 14 20" fill="currentColor" aria-hidden="true" className="h-11 w-[1.9375rem]">
         <path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7Zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5Z" />
       </svg>
     ),
@@ -134,7 +134,7 @@ const FindUsPage = () => {
   return (
     <div className={`${HERO_FADE_PAGE} bg-black`}>
       {/* Hero: just the photo. The page's title is in the section below. */}
-      <section className="relative h-[360px] md:h-[480px]">
+      <section className="relative h-[22.5rem] md:h-[30rem]">
         {/* The SANIPURE sign sits high on the building (about 13–25% down the
             photo), so the crop leans to the top to keep it in view on wide
             screens. The photo stays bright around the sign, darkens toward the
@@ -152,7 +152,7 @@ const FindUsPage = () => {
 
       {/* Title and contact cards | "Let's work together" | form. The three
           columns stack on phones and tablets. */}
-      <section className="mx-auto grid max-w-page grid-cols-1 gap-y-14 px-6 py-16 md:py-20 lg:grid-cols-[240px_auto_minmax(0,1fr)] lg:items-center lg:gap-x-12 xl:grid-cols-[278px_auto_minmax(0,1fr)] xl:gap-x-14">
+      <section className="mx-auto grid max-w-page grid-cols-1 gap-y-14 px-6 py-16 md:py-20 lg:grid-cols-[15rem_auto_minmax(0,1fr)] lg:items-center lg:gap-x-12 xl:grid-cols-[17.375rem_auto_minmax(0,1fr)] xl:gap-x-14">
         <RevealSection>
           <div className="relative w-fit lg:w-full">
             <h1 className="font-brand text-4xl font-semibold uppercase leading-tight text-white xl:text-5xl">
@@ -165,13 +165,13 @@ const FindUsPage = () => {
             </p>
             <span
               aria-hidden="true"
-              className="absolute -right-7 -bottom-3 -top-1 w-[5px] bg-sani-500 lg:-right-6 xl:-right-8"
+              className="absolute -right-7 -bottom-3 -top-1 w-[0.3125rem] bg-sani-500 lg:-right-6 xl:-right-8"
             />
           </div>
 
           <div className="mt-7 grid grid-cols-1 gap-5 md:grid-cols-3 lg:grid-cols-1">
             {contactInfo.map((item) => (
-              <div key={item.title} className="min-h-[182px] rounded-lg bg-[#797a7c] px-3 py-5">
+              <div key={item.title} className="min-h-[11.375rem] rounded-lg bg-[#797a7c] px-3 py-5">
                 <div className="flex h-11 items-center text-white">{item.icon}</div>
                 <h2 className="mt-3 font-brand text-[1.7rem] font-semibold uppercase leading-tight text-sani-500">
                   {item.title}
@@ -211,7 +211,7 @@ const FindUsPage = () => {
                     autoComplete={"autoComplete" in field ? field.autoComplete : undefined}
                     value={form[field.name]}
                     onChange={(e) => update(field.name)(e.target.value)}
-                    className={`${fieldInput} h-[42px] rounded-lg ${
+                    className={`${fieldInput} h-[2.625rem] rounded-lg ${
                       field.type === "date" ? `${dateInput} ${form.date ? "" : dateInputEmpty}` : ""
                     }`}
                   />
@@ -232,7 +232,7 @@ const FindUsPage = () => {
             </div>
             <button
               type="submit"
-              className="mt-6 h-[43px] w-full cursor-pointer rounded-xl border-[3px] border-[#797a7c] font-brand text-xl font-semibold uppercase leading-none text-sani-500 transition-colors hover:border-sani-500 hover:bg-sani-500 hover:text-black"
+              className="mt-6 h-[2.6875rem] w-full cursor-pointer rounded-xl border-[0.1875rem] border-[#797a7c] font-brand text-xl font-semibold uppercase leading-none text-sani-500 transition-colors hover:border-sani-500 hover:bg-sani-500 hover:text-black"
             >
               Submit
             </button>

@@ -343,7 +343,7 @@ const LeadsReportPage = () => {
             // Scrolls sideways inside the card on narrow screens instead of
             // squeezing the columns.
             <div className="overflow-x-auto print:overflow-visible">
-              <table className="w-full min-w-[820px] border-collapse print:min-w-0">
+              <table className="w-full min-w-[51.25rem] border-collapse print:min-w-0">
                 <thead>
                   <tr className="border-b border-white/10">
                     <th scope="col" className={headerCell}>Name</th>
@@ -403,7 +403,7 @@ const LeadsReportPage = () => {
                                         className="max-h-full max-w-full object-contain"
                                       />
                                     ) : (
-                                      <span className="text-[10px] text-white/30">No image</span>
+                                      <span className="text-[0.625rem] text-white/30">No image</span>
                                     )}
                                   </span>
                                   <span className="min-w-0">

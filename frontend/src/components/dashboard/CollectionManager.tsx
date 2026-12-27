@@ -662,7 +662,7 @@ const CollectionManager = ({ onClose }: { onClose: () => void }) => {
               {draftOrder.map((entry, index) => (
                 <li
                   key={entry.key}
-                  className={`rounded-full border px-2.5 py-1 text-[11px] ${
+                  className={`rounded-full border px-2.5 py-1 text-[0.6875rem] ${
                     entry.key === DRAFT_KEY
                       ? "border-white bg-white font-medium text-black"
                       : entry.added
@@ -747,9 +747,9 @@ const CollectionManager = ({ onClose }: { onClose: () => void }) => {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_260px]">
+              <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_16.25rem]">
                 <div className="flex flex-col gap-4">
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-[1fr_180px]">
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-[1fr_11.25rem]">
                     <div>
                       <label className="mb-1 block text-sm text-white/70">Piece Name</label>
                       <input

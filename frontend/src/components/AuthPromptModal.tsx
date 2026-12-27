@@ -142,7 +142,7 @@ const AuthPromptModal = () => {
   const fade = prefersReducedMotion ? { duration: 0 } : { duration: 0.2 };
 
   const tabClasses = (active: boolean) =>
-    `-mb-px border-b-[3px] px-5 pb-3 pt-1 text-lg transition-colors ${
+    `-mb-px border-b-[0.1875rem] px-5 pb-3 pt-1 text-lg transition-colors ${
       active
         ? "border-neutral-800 text-neutral-900"
         : "border-transparent text-neutral-500 hover:text-neutral-800"
@@ -167,7 +167,7 @@ const AuthPromptModal = () => {
             role="dialog"
             aria-modal="true"
             aria-labelledby={titleId}
-            className="relative max-h-[90vh] w-full max-w-[860px] overflow-y-auto bg-white text-neutral-800 shadow-2xl"
+            className="relative max-h-[90vh] w-full max-w-[53.75rem] overflow-y-auto bg-white text-neutral-800 shadow-2xl"
             initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 16 }}

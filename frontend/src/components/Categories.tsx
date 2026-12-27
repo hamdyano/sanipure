@@ -2,12 +2,12 @@ import { useEffect, useRef, type MouseEvent, type PointerEvent } from "react";
 import { Link } from "react-router-dom";
 import RevealSection from "./shared/RevealSection";
 import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion";
-import washbasinsImage from "../assets/categories photos/Washbasins photo.jpg";
-import toiletsImage from "../assets/categories photos/Toilets photo.jpg";
-import bathtubsImage from "../assets/categories photos/Bathtubs photo.jpg";
-import accessoriesImage from "../assets/categories photos/Accessories photo.jpg";
-import publicBathroomsImage from "../assets/categories photos/Public Bathrooms photo.jpg";
-import bathroomCollectionImage from "../assets/categories photos/Bathroom collection photo.jpg";
+import washbasinsImage from "../assets/categories photos/Washbasins.jpeg";
+import toiletsImage from "../assets/categories photos/Toilets.jpeg";
+import bathtubsImage from "../assets/categories photos/Bathtubs.jpeg";
+import accessoriesImage from "../assets/categories photos/Furniture.jpeg";
+import publicBathroomsImage from "../assets/categories photos/Public bathroom.jpeg";
+import bathroomCollectionImage from "../assets/categories photos/Bathroom collection.jpeg";
 
 const categories = [
   {
@@ -200,7 +200,7 @@ const Categories = () => {
               key={`${category.name}-${index}`}
               to={category.to}
               draggable={false}
-              className="group relative block h-[440px] w-[240px] flex-none overflow-hidden rounded-3xl sm:w-[270px] md:h-[500px] md:w-[300px] lg:h-[560px]"
+              className="group relative block h-[27.5rem] w-[15rem] flex-none overflow-hidden rounded-3xl sm:w-[16.875rem] md:h-[31.25rem] md:w-[18.75rem] lg:h-[35rem]"
             >
               <img
                 src={category.image}

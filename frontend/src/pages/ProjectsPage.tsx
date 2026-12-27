@@ -13,9 +13,9 @@ import project4 from "../assets/projects photos/project 4.JPG";
 import doubleVanities from "../assets/furniture photos/double-vanities.jpg";
 import vanityUnits from "../assets/furniture photos/vanity-units.jpg";
 import fijiBathtub from "../assets/bathtubs shop photos/Fiji.jpg";
-import bathtubScene from "../assets/why sani photos/2.PNG";
-import bathroomScene from "../assets/why sani photos/3.PNG";
-import toiletScene from "../assets/why sani photos/1.PNG";
+import bathtubScene from "../assets/projects photos/bathtub scene.png";
+import bathroomScene from "../assets/projects photos/bathroom scene.png";
+import toiletScene from "../assets/projects photos/toilet scene.png";
 import publicWashroom from "../assets/public bathrooms shop photos/hero section.jpg";
 import urinalScene from "../assets/Public Bathroom images/Taurus Mood.png";
 import marbleVanity from "../assets/accessories and furniture shop photos/hero section.jpg";
@@ -206,7 +206,7 @@ const ProjectSlider = ({ category, project }: { category: string; project: Proje
     <div ref={ref} aria-roledescription="carousel" aria-label={project.name}>
       {/* As tall as the screen under the header, but never taller than a
           3:2 photo at this width, so the pictures show nearly whole. */}
-      <div className="relative h-[420px] w-full overflow-hidden sm:h-[min(calc(100svh-72px),66.6vw)] sm:min-h-[420px]">
+      <div className="relative h-[26.25rem] w-full overflow-hidden sm:h-[min(calc(100svh-4.5rem),66.6vw)] sm:min-h-[26.25rem]">
         <AnimatePresence initial={false}>
           <motion.img
             key={slide.image}
@@ -337,14 +337,14 @@ const ProjectsPage = () => {
                   <span className="block font-brand text-base font-bold uppercase tracking-wide text-white sm:text-lg">
                     {category.name}
                   </span>
-                  <span className="mt-0.5 block font-brand text-[11px] uppercase tracking-wide text-white/70 sm:text-xs">
+                  <span className="mt-0.5 block font-brand text-[0.6875rem] uppercase tracking-wide text-white/70 sm:text-xs">
                     {category.projects.length === 1
                       ? cover.name
                       : `${category.projects.length} projects`}
                   </span>
                 </div>
                 {isSelected && (
-                  <div className="absolute inset-x-0 bottom-0 h-[3px] bg-white" />
+                  <div className="absolute inset-x-0 bottom-0 h-[0.1875rem] bg-white" />
                 )}
               </button>
             );

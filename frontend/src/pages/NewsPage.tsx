@@ -126,7 +126,7 @@ const NewsPage = () => {
         // Pause autoplay while someone is moving through it with the keyboard.
         onFocus={(event) => setPaused(event.target.matches(":focus-visible"))}
         onBlur={() => setPaused(false)}
-        className="relative flex min-h-[calc(100svh-72px)] flex-col justify-end gap-8 overflow-x-clip px-6 pb-8 pt-24 md:px-12 lg:block lg:min-h-[640px] lg:h-[calc(100svh-72px)] lg:p-0"
+        className="relative flex min-h-[calc(100svh-4.5rem)] flex-col justify-end gap-8 overflow-x-clip px-6 pb-8 pt-24 md:px-12 lg:block lg:min-h-[40rem] lg:h-[calc(100svh-4.5rem)] lg:p-0"
       >
         {/* Background: the active article's image, which grows out of its
             card, and fades out past the bottom of the hero (lib/heroFade.ts).
@@ -177,7 +177,7 @@ const NewsPage = () => {
               <p className="mt-3 font-brand text-sm text-white/90 md:text-base">
                 {article.category} · {article.date}
               </p>
-              <h1 className="mt-2 font-brand text-[clamp(44px,6.5vw,96px)] font-medium uppercase leading-[0.95] text-white">
+              <h1 className="mt-2 font-brand text-[clamp(2.75rem,6.5vw,6rem)] font-medium uppercase leading-[0.95] text-white">
                 {article.title}
               </h1>
               <p className="mt-5 line-clamp-3 max-w-lg text-sm leading-relaxed text-white/85 md:text-base">
@@ -226,7 +226,7 @@ const NewsPage = () => {
                 transition={SLIDE_TRANSITION}
                 aria-label={`Read: ${item.title}`}
                 style={{ borderRadius: 16 }}
-                className="group relative block h-52 w-36 shrink-0 overflow-hidden text-left shadow-2xl shadow-black/50 sm:h-60 sm:w-44 lg:h-[clamp(240px,40vh,340px)] lg:w-[clamp(170px,14vw,230px)]"
+                className="group relative block h-52 w-36 shrink-0 overflow-hidden text-left shadow-2xl shadow-black/50 sm:h-60 sm:w-44 lg:h-[clamp(15rem,40vh,21.25rem)] lg:w-[clamp(10.625rem,14vw,14.375rem)]"
               >
                 <motion.img
                   layout
@@ -238,7 +238,7 @@ const NewsPage = () => {
                 <span className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent transition-colors group-hover:bg-black/20" />
                 <span className="absolute inset-x-0 bottom-0 p-3 lg:p-4">
                   <span className="block h-0.5 w-5 bg-white" />
-                  <span className="mt-2 block text-[10px] text-white/80 sm:text-xs">
+                  <span className="mt-2 block text-[0.625rem] text-white/80 sm:text-xs">
                     {item.category} · {shortDate(item.date)}
                   </span>
                   <span className="mt-1 block font-brand text-sm font-medium uppercase leading-tight text-white sm:text-base lg:text-lg">
@@ -290,13 +290,13 @@ const NewsPage = () => {
       <section
         ref={oldNewsRef}
         aria-labelledby="old-news-heading"
-        className="scroll-mt-[72px] px-6 pb-24 pt-16 md:px-12 md:pb-32 md:pt-20"
+        className="scroll-mt-[4.5rem] px-6 pb-24 pt-16 md:px-12 md:pb-32 md:pt-20"
       >
         <div className="mx-auto max-w-page">
           <span className="block h-0.5 w-8 bg-white" />
           <h2
             id="old-news-heading"
-            className="mt-3 font-brand text-[clamp(32px,4vw,56px)] font-medium uppercase leading-none text-white"
+            className="mt-3 font-brand text-[clamp(2rem,4vw,3.5rem)] font-medium uppercase leading-none text-white"
           >
             Old News
           </h2>

@@ -86,7 +86,7 @@ const WishlistSection = () => {
                         className="h-full w-full object-contain p-1.5 transition-transform duration-300 group-hover:scale-105"
                       />
                     ) : (
-                      <span className="flex h-full items-center justify-center text-[10px] text-white/30">
+                      <span className="flex h-full items-center justify-center text-[0.625rem] text-white/30">
                         No image
                       </span>
                     )}
@@ -100,7 +100,7 @@ const WishlistSection = () => {
                     >
                       {item.name}
                     </p>
-                    <p className="mt-1 truncate text-[11px] text-white/45">
+                    <p className="mt-1 truncate text-[0.6875rem] text-white/45">
                       {category?.name ?? item.category}
                     </p>
                   </div>

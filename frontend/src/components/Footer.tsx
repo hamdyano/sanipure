@@ -230,7 +230,7 @@ const Footer = () => {
               href="https://db-ip.com"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-[11px] transition-colors hover:text-white/70"
+              className="text-[0.6875rem] transition-colors hover:text-white/70"
             >
               IP Geolocation by DB-IP
             </a>

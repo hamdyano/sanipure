@@ -5,7 +5,7 @@ import FilterSidebar from "../components/shared/FilterSidebar";
 import ShapePicker from "../components/shared/ShapePicker";
 import RevealSection from "../components/shared/RevealSection";
 import heroImage from "../assets/categories photos/7th category.jpg";
-import concealedFlushTankImage from "../assets/categories photos/Concealed Flush tank.jpeg";
+import concealedFlushTankImage from "../assets/categories photos/Concealed flush.jpeg";
 import type { Product } from "../api/clientApi";
 import { useCatalog } from "../lib/useCatalog";
 import WishlistButton from "../components/shared/WishlistButton";
@@ -145,7 +145,7 @@ const ConcealedFlushTankCategoriesPage = () => {
         </div>
       </section>
 
-      <section className="mx-auto my-10 grid max-w-page grid-cols-1 gap-10 px-6 md:my-14 lg:grid-cols-[240px_1fr] lg:px-12">
+      <section className="mx-auto my-10 grid max-w-page grid-cols-1 gap-10 px-6 md:my-14 lg:grid-cols-[15rem_1fr] lg:px-12">
         <aside className="lg:sticky lg:top-24 lg:self-start">
           {loading && <p className="text-sm text-white/60">Loading filters…</p>}
           {error && <p className="text-sm text-red-400">{error}</p>}
@@ -229,7 +229,7 @@ const ConcealedFlushTankCategoriesPage = () => {
                               className="h-full w-full object-cover"
                             />
                           ) : (
-                            <span className="flex h-full w-full items-center justify-center bg-white/10 text-[8px] text-white/60">
+                            <span className="flex h-full w-full items-center justify-center bg-white/10 text-[0.5rem] text-white/60">
                               {color.name.slice(0, 2)}
                             </span>
                           )}

@@ -48,7 +48,7 @@ const WorkTogetherTitle = () => {
         <motion.span
           variants={line}
           aria-hidden="true"
-          className="h-[5px] w-[68px] origin-left bg-sani-500 lg:w-10 xl:w-[68px]"
+          className="h-[0.3125rem] w-[4.25rem] origin-left bg-sani-500 lg:w-10 xl:w-[4.25rem]"
         />
       </span>
     </motion.h2>
