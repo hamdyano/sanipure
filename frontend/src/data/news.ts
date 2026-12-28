@@ -7,6 +7,7 @@ import article4 from "../assets/articles photos/article 4.jpg";
 import newsTerra from "../assets/News photos/news 1 web.jpg";
 import newsColors from "../assets/News photos/news 2 web.jpg";
 import newsConcealedFlush from "../assets/News photos/news 3 web.jpg";
+import newsTds from "../assets/News photos/News 4.jpg";
 import washbasinGuideImage from "../assets/washbasins shop photos/Libra.jpg";
 import concealedTankImage from "../assets/categories photos/Concealed flush.jpeg";
 import toiletGuideImage from "../assets/toilets shop photos/Titan Wall Mounted.jpg";
@@ -21,6 +22,8 @@ export interface NewsArticle {
   title: string;
   excerpt: string;
   image: string;
+  // Which part of the image stays visible when a card crops it (default: center).
+  imagePosition?: string;
   body: string[];
 }
 
@@ -65,7 +68,9 @@ export const homeNewsArticles: NewsArticle[] = [
     title: "Sanipure at TDS 2027",
     excerpt:
       "Get ready to discover our latest collections, product innovations, and a new exhibition experience at TDS 2027.",
-    image: article2,
+    image: newsTds,
+    // Landscape artwork with its text on the left; keep that side in the card.
+    imagePosition: "left center",
     body: [],
   },
 ];

@@ -59,6 +59,7 @@ const Articles = () => {
                 <img
                   src={article.image}
                   alt={article.title}
+                  style={{ objectPosition: article.imagePosition }}
                   className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent" />
