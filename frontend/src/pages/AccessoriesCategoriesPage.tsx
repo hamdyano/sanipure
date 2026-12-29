@@ -7,6 +7,7 @@ import heroImage from "../assets/accessories and furniture shop photos/hero sect
 import accessoriesImage from "../assets/categories photos/Furniture.jpeg";
 import type { Product } from "../api/clientApi";
 import { useCatalog } from "../lib/useCatalog";
+import { matchesProductSearch } from "../lib/productSearch";
 
 const AccessoriesCategoriesPage = () => {
   const { catalog, loading, error } = useCatalog("accessories");
@@ -38,11 +39,7 @@ const AccessoriesCategoriesPage = () => {
       return options.includes(value as string);
     });
 
-  const matchesSearch = (product: Product) => {
-    const query = search.trim().toLowerCase();
-    if (!query) return true;
-    return product.name.toLowerCase().includes(query);
-  };
+  const matchesSearch = (product: Product) => matchesProductSearch(product, search);
 
   const filteredProducts =
     catalog?.products.filter(

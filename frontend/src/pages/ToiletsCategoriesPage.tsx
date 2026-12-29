@@ -6,6 +6,7 @@ import heroImage from "../assets/toilets shop photos/hero section.jpg";
 import toiletsImage from "../assets/categories photos/Toilets.jpeg";
 import type { Product } from "../api/clientApi";
 import { useCatalog } from "../lib/useCatalog";
+import { matchesProductSearch } from "../lib/productSearch";
 import WishlistButton from "../components/shared/WishlistButton";
 
 const ToiletsCategoriesPage = () => {
@@ -38,11 +39,7 @@ const ToiletsCategoriesPage = () => {
       return options.includes(value as string);
     });
 
-  const matchesSearch = (product: Product) => {
-    const query = search.trim().toLowerCase();
-    if (!query) return true;
-    return product.name.toLowerCase().includes(query);
-  };
+  const matchesSearch = (product: Product) => matchesProductSearch(product, search);
 
   const filteredProducts =
     catalog?.products.filter(
