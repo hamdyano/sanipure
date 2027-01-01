@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { motion } from "motion/react";
 import heroVideo from "../assets/hero  video.mp4";
 import { HERO_FADE_LAYER_RAISED } from "../lib/heroFade";
+import SiteSearch from "./SiteSearch";
 
 // The video fades out past the bottom of the hero (see lib/heroFade.ts);
 // HomePage's wrapper provides the isolate/overflow-clip it needs.
@@ -25,6 +26,8 @@ const Hero = () => {
           transition={{ duration: 0.6, ease: "easeOut" }}
         />
       </div>
+
+      <SiteSearch />
 
       <motion.div
         className="relative z-10 flex h-full flex-col items-center justify-center px-6 text-center"

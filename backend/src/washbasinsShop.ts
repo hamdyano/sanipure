@@ -2,6 +2,12 @@ export interface CatalogFilter {
   id: string;
   label: string;
   options: string[];
+  /**
+   * The Bathroom Collection's series come before `options`, straight from
+   * the database, so one added on the dashboard is offered right away (see
+   * catalogFilters in collections.ts).
+   */
+  withCollectionSeries?: boolean;
 }
 
 export interface CatalogEntry {
@@ -42,7 +48,9 @@ export const washbasinsShop: CatalogEntry = {
     {
       id: "series",
       label: "Series",
-      options: ["Kepler", "Titan", "Magnus", "Vega", "Libra", "Rossetta", "Flora", "Furniture", "Kitchen"],
+      // Only the ones that aren't Bathroom Collection series.
+      options: ["Furniture", "Kitchen"],
+      withCollectionSeries: true,
     },
     {
       id: "size",
@@ -62,6 +70,7 @@ export const washbasinsShop: CatalogEntry = {
         "counter top",
         "under counter",
         "wall hung",
+        "Over flow",
       ],
     },
   ],

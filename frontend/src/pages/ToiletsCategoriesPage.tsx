@@ -96,6 +96,7 @@ const ToiletsCategoriesPage = () => {
           <div className="grid grid-cols-1 gap-x-6 gap-y-10 xl:grid-cols-2">
             {filteredProducts.map((product) => {
               const topLine = [product.series, product.type]
+                .flat()
                 .filter((v): v is string => typeof v === "string" && v.length > 0)
                 .join(" · ");
               const bottomLine = [product.shape, product.color]

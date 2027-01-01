@@ -17,6 +17,7 @@ import { getDataEntryTeam, searchVisitors, setUserRole } from "./users";
 import { addToWishlist, getWishlist, removeFromWishlist } from "./wishlist";
 import { getLeads } from "./leads";
 import {
+  catalogFilters,
   createSeries,
   deleteSeries,
   getManagedSeries,
@@ -185,13 +186,14 @@ app.get("/api/products", checkBeforeReuse, async (req, res) => {
     return;
   }
 
-  const dbProducts = forMarket(category, await getDbProducts(category), visitorMarket(req));
+  const market = visitorMarket(req);
+  const dbProducts = forMarket(category, await getDbProducts(category), market);
   // Different visitors get different products here (by their country), so a
   // shared cache (a proxy or CDN) must never hand one visitor's copy to another.
   res.setHeader("Cache-Control", "private, no-cache");
   res.json({
     category,
-    filters: catalog.filters,
+    filters: await catalogFilters(catalog.filters, dbProducts, market),
     products: [...catalog.products, ...dbProducts],
   });
 });
@@ -202,6 +204,12 @@ const dataEntry = requireRole("data_entry", "admin");
 const adminOnly = requireRole("admin");
 
 app.get("/api/products/:category/mine", dataEntry, getMyProducts);
+// The options on the dashboard's product form: like the shop's filters, but
+// with the series of every market.
+app.get("/api/products/:category/filters", dataEntry, requireKnownCategory, async (req: Request, res: Response) => {
+  const category = String(req.params.category);
+  res.json(await catalogFilters(getCatalog(category)!.filters, await getDbProducts(category)));
+});
 app.post(
   "/api/products/upload-image",
   dataEntry,

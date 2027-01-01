@@ -29,11 +29,14 @@ apiClient.interceptors.request.use((config) => {
   return config;
 });
 
-// Adding, editing or deleting a product makes the cached catalogs outdated.
+// Adding, editing or deleting a product, or a Bathroom Collection series (the
+// shop's Series filter lists them), makes the cached catalogs outdated.
 // Also done when the request fails: the change may have been saved even if
 // the reply never arrived.
 const clearCatalogAfterChange = (config?: { method?: string; url?: string }) => {
-  if (config?.method !== "get" && config?.url?.startsWith("/products/")) clearCatalogCache();
+  if (config?.method !== "get" && /^\/(products|collections)(\/|$)/.test(config?.url ?? "")) {
+    clearCatalogCache();
+  }
 };
 
 apiClient.interceptors.response.use(
@@ -194,6 +197,16 @@ export const getCatalog = (category: string): Promise<CatalogResponse> =>
     });
     return data;
   });
+
+// Read (form options) — GET /api/products/:category/filters
+// Data entry or admin only. What the dashboard's product form offers, always
+// asked from the server so a series just added is there.
+export const getFormFilters = async (category: string): Promise<ProductFilter[]> => {
+  const { data } = await apiClient.get<ProductFilter[]>(
+    `/products/${encodeURIComponent(category)}/filters`,
+  );
+  return data;
+};
 
 // Dismiss — DELETE /api/products/:category/:id/history
 // Data entry or admin only. Removes a deleted product's "Deleted by …" card

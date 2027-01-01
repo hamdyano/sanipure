@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import axios from "axios";
 import type {
-  CatalogResponse,
   ManagedProduct,
   Product,
   ProductChange,
@@ -12,6 +11,7 @@ import type {
 } from "../../api/clientApi";
 import {
   dismissDeletedProduct,
+  getFormFilters,
   toSizeEntries,
   uploadProductFile,
   uploadProductImage,
@@ -73,7 +73,6 @@ interface Filter {
 }
 
 export interface ProductManagerApi {
-  getAll: () => Promise<CatalogResponse>;
   getMine: () => Promise<ManagedProduct[]>;
   create: (payload: ProductInput) => Promise<Product>;
   update: (id: string, payload: ProductInput) => Promise<Product>;
@@ -225,15 +224,31 @@ const ProductManager = ({
       .then((mine) => !cancelled && setMyProducts(mine))
       .catch((err) => !cancelled && reportError(err))
       .finally(() => !cancelled && setLoadingMine(false));
-    api
-      .getAll()
-      .then((catalog) => !cancelled && setFilters(catalog.filters))
+    getFormFilters(category)
+      .then((options) => !cancelled && setFilters(options))
       .catch((err) => !cancelled && reportError(err))
       .finally(() => !cancelled && setLoadingFilters(false));
     return () => {
       cancelled = true;
     };
-  }, [api]);
+  }, [api, category]);
+
+  // Coming back to this tab picks up series added in another one meanwhile.
+  // If that fails, the options already shown are kept.
+  useEffect(() => {
+    let cancelled = false;
+    const refresh = () => {
+      if (document.visibilityState !== "visible") return;
+      getFormFilters(category)
+        .then((options) => !cancelled && setFilters(options))
+        .catch(() => {});
+    };
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      cancelled = true;
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [category]);
 
   const resetForm = () => {
     setEditingId(null);

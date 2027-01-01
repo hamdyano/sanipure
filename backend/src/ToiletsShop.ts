@@ -28,7 +28,8 @@ export const toiletsShop: CatalogEntry = {
     {
       id: "series",
       label: "Series",
-      options: ["Kepler", "Titan", "Magnus", "Vega", "Libra", "Rossetta", "Flora"],
+      options: [],
+      withCollectionSeries: true,
     },
     {
       id: "type",

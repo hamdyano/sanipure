@@ -6,11 +6,14 @@ import { createMemoryCache } from "./cache";
 import { deleteUploads, isUploadUrl, saveUpload } from "./storage";
 import { MARKETS, parseMarkets, visitorMarket, type Market } from "./geo";
 
-type DbProduct = { id: string; name: string } & Record<string, unknown>;
+export type DbProduct = { id: string; name: string } & Record<string, unknown>;
 
 // Each category's products, so browsing the shop doesn't query the database
 // every time. Cleared whenever a product is created, updated or deleted.
 const catalogCache = createMemoryCache<DbProduct[]>(60_000);
+
+/** For changes to products made elsewhere (renaming a series). */
+export const clearProductCache = () => catalogCache.clear();
 
 // Files are held in memory first so their type can be checked before
 // anything is written to disk (see makeUploadHandler and storage.ts).

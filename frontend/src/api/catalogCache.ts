@@ -54,7 +54,7 @@ export const loadCatalog = (
   return promise;
 };
 
-/** Forgets everything; called whenever a product is added, edited or deleted. */
+/** Forgets everything; called whenever a product or series is added, edited or deleted. */
 export const clearCatalogCache = () => {
   entries.clear();
   inFlight.clear();

@@ -44,9 +44,14 @@ const CATEGORIES: {
     slug: "washbasins",
     label: "Washbasins",
     api: washbasinsApi,
-    multiSelectFilters: ["type"],
+    multiSelectFilters: ["series", "type"],
   },
-  { slug: "toilets", label: "Toilets", api: toiletsApi },
+  {
+    slug: "toilets",
+    label: "Toilets",
+    api: toiletsApi,
+    multiSelectFilters: ["series"],
+  },
   { slug: "bathtubs", label: "Bathtubs", api: bathtubsApi },
   {
     slug: "concealed-flush-tank",

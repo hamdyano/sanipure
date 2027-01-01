@@ -4,7 +4,8 @@ import type { Prisma } from "./generated/prisma/client";
 import type { AuthedRequest } from "./authMiddleware";
 import { createMemoryCache } from "./cache";
 import { deleteUploads } from "./storage";
-import { httpUrl } from "./products";
+import { clearProductCache, httpUrl, type DbProduct } from "./products";
+import type { CatalogFilter } from "./washbasinsShop";
 import { MARKETS, parseMarkets, visitorMarket, type Market } from "./geo";
 
 // The Bathroom Collection page's series (model BathroomSeries in
@@ -41,7 +42,7 @@ const HEX_COLOR = /^#[0-9a-f]{6}$/i;
 
 // The list of public series, so the page doesn't query the database on every
 // visit. Cleared whenever a series is added, edited or deleted.
-const seriesCache = createMemoryCache<{ series: unknown; markets: Market[] }[]>(60_000);
+const seriesCache = createMemoryCache<{ series: PublicSeries; markets: Market[] }[]>(60_000);
 const CACHE_KEY = "all";
 
 // Thrown for anything wrong with the submitted series; sent back as a 400.
@@ -210,6 +211,8 @@ const renumberSeries = async (tx: Prisma.TransactionClient, moved?: string) => {
 
 type SeriesRow = Awaited<ReturnType<typeof prisma.bathroomSeries.findMany>>[number];
 
+type PublicSeries = ReturnType<typeof toPublic>;
+
 const toPublic = (row: SeriesRow) => ({
   id: row.id,
   slug: row.slug,
@@ -239,14 +242,65 @@ const fail = (res: Response, err: unknown, action: string) => {
   res.status(500).json({ message: "Something went wrong saving the collection" });
 };
 
+// Every series with who sees it, in the page's order.
+const loadSeries = () =>
+  seriesCache.get(CACHE_KEY, async () => {
+    const rows = await prisma.bathroomSeries.findMany({ orderBy: PAGE_ORDER });
+    return rows.map((row) => ({ series: toPublic(row), markets: seriesMarkets(row.markets) }));
+  });
+
+/**
+ * A category's filters, with the Bathroom Collection's series filled in where
+ * a filter asks for them: first the series in the page's order, then the
+ * filter's own options, then any other value `products` still have (e.g. a
+ * series deleted since), so those products can still be found and edited.
+ * With `market`, only the series shown to that market.
+ */
+export const catalogFilters = async (
+  filters: CatalogFilter[],
+  products: DbProduct[],
+  market?: Market
+): Promise<CatalogFilter[]> => {
+  if (!filters.some((filter) => filter.withCollectionSeries)) return filters;
+  const names = (await loadSeries())
+    .filter((entry) => !market || entry.markets.includes(market))
+    .map((entry) => entry.series.name);
+
+  return filters.map(({ withCollectionSeries, ...filter }) => {
+    if (!withCollectionSeries) return filter;
+    const used = products
+      .flatMap((product) => product[filter.id])
+      .filter((value): value is string => typeof value === "string" && value !== "");
+    return { ...filter, options: [...new Set([...names, ...filter.options, ...used])] };
+  });
+};
+
+// Products name their series (one as a string, or a list of them), so a
+// renamed series is renamed on them too, keeping the list's order (unless another series still has the old name). Only in the categories
+// whose filter lists these series; a bathtub's "series" is something else.
+const SERIES_CATEGORIES = ["toilets", "washbasins"];
+
+const renameOnProducts = async (tx: Prisma.TransactionClient, from: string, to: string) => {
+  if (from === to || (await tx.bathroomSeries.count({ where: { name: from } }))) return;
+  await tx.$executeRaw`
+    UPDATE "Product" SET "attributes" = jsonb_set("attributes", '{series}',
+      CASE WHEN jsonb_typeof("attributes"->'series') = 'array' THEN (
+        SELECT jsonb_agg(name ORDER BY place) FROM (
+          SELECT CASE WHEN old = to_jsonb(${from}::text) THEN to_jsonb(${to}::text) ELSE old END AS name,
+            min(nr) AS place
+          FROM jsonb_array_elements("attributes"->'series') WITH ORDINALITY AS list(old, nr)
+          GROUP BY 1
+        ) AS renamed
+      ) ELSE to_jsonb(${to}::text) END)
+    WHERE "attributes"->'series' @> to_jsonb(${from}::text)
+      AND "categoryId" IN (SELECT "id" FROM "Category" WHERE "slug" = ANY(${SERIES_CATEGORIES}))`;
+};
+
 // GET /api/collections — public, in the page's order. Only the series for the
 // visitor's market (see visitorMarket in geo.ts).
 export const getSeries = async (req: Request, res: Response) => {
   try {
-    const all = await seriesCache.get(CACHE_KEY, async () => {
-      const rows = await prisma.bathroomSeries.findMany({ orderBy: PAGE_ORDER });
-      return rows.map((row) => ({ series: toPublic(row), markets: seriesMarkets(row.markets) }));
-    });
+    const all = await loadSeries();
     const market = visitorMarket(req);
     // Different visitors get different series (by their country), so a shared
     // cache (a proxy or CDN) must never hand one visitor's copy to another.
@@ -321,9 +375,11 @@ export const updateSeries = async (req: AuthedRequest, res: Response) => {
         },
       });
       await renumberSeries(tx, data.position === existing.position ? undefined : id);
+      await renameOnProducts(tx, existing.name, data.name);
       return tx.bathroomSeries.findUniqueOrThrow({ where: { id } });
     }, TRANSACTION_OPTIONS);
     seriesCache.clear();
+    clearProductCache();
 
     const stillUsed = fileUrls(row);
     await deleteUploads([...fileUrls(existing)].filter((url) => !stillUsed.has(url)));

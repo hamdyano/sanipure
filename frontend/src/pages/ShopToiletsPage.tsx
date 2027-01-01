@@ -92,6 +92,7 @@ const ShopToiletsPage = () => {
             {filteredProducts.map((product) => {
               const colors = product.display?.colors ?? [];
               const summary = [product.series, product.type, product.shape, product.color]
+                .flat()
                 .filter((value): value is string => typeof value === "string" && value !== "")
                 .join(" · ");
               return (

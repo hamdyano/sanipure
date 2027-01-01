@@ -45,7 +45,6 @@ const latestSave = (lead: Lead) =>
 
 const DATE_PRESETS:{ label: string; range: () => { from: string; to: string } }[] = [
   { label: "Today", range: () => ({ from: daysAgo(0), to: daysAgo(0) }) },
-  { label: "Last 7 days", range: () => ({ from: daysAgo(6), to: daysAgo(0) }) },
 ];
 
 const dateInput =
@@ -322,23 +321,11 @@ const LeadsReportPage = () => {
               show up here.
             </p>
           ) : !filteredLeads?.length ? (
-            <div className="p-8 text-center">
-              <p className="text-white/60">
-                {isPresetActive(DATE_PRESETS[0])
-                  ? "No new leads today yet."
-                  : "No products were saved in this date range."}
-              </p>
-              <button
-                type="button"
-                onClick={() => {
-                  setDateFrom("");
-                  setDateTo("");
-                }}
-                className="mt-4 text-sm text-white underline underline-offset-4"
-              >
-                Show all dates
-              </button>
-            </div>
+            <p className="p-8 text-center text-white/60">
+              {isPresetActive(DATE_PRESETS[0])
+                ? "No new leads today yet."
+                : "No products were saved in this date range."}
+            </p>
           ) : (
             // Scrolls sideways inside the card on narrow screens instead of
             // squeezing the columns.
