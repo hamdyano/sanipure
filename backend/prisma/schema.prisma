@@ -73,9 +73,8 @@ model Product {
   @@index([createdById])
 }
 
-// A series added from the dashboard to the Bathroom Collection page, placed
-// among the built-in series in frontend/src/data/bathroomCollection.ts at
-// "position" (1 = first on the page), or after them all if it has none.
+// A series on the Bathroom Collection page, managed from the dashboard, at
+// "position" (1 = first on the page), or after all the others if it has none.
 // "pieces" holds its washbasins, toilets, bidets and sets in display order:
 // [{ name, group, image, sizes?, colors?: [{ name, hex }], features?, note? }]
 // (see collections.ts).

@@ -3,8 +3,8 @@ import CategoryPageHeader from "../components/shared/CategoryPageHeader";
 import SeriesSection from "../components/shared/SeriesSection";
 import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion";
 import heroImage from "../assets/bathroom collection photos/hero section.jpg";
-import { BATHROOM_SERIES, type CollectionSeries } from "../data/bathroomCollection";
-import { arrangeSeries, getCollections, toCollectionSeries } from "../api/collectionsApi";
+import type { CollectionSeries } from "../data/bathroomCollection";
+import { getCollections, toCollectionSeries } from "../api/collectionsApi";
 
 const BACK_TO_TOP_OFFSET = 600; // px scrolled before the button shows
 
@@ -51,43 +51,30 @@ const BackToTopButton = () => {
   );
 };
 
-// The built-in series plus those added from the dashboard, each placed at the
-// position chosen there. If an added series' anchor matches a built-in one's
-// (e.g. both called "Kepler"), it gets "-2" so the series buttons still
-// scroll to the right place.
-const useAllSeries = (): CollectionSeries[] => {
-  const [added, setAdded] = useState<Array<{ item: CollectionSeries; position: number | null }>>(
-    [],
-  );
+// Every series, in the page's order. null while loading.
+const useAllSeries = () => {
+  const [series, setSeries] = useState<CollectionSeries[] | null>(null);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
     getCollections()
-      .then((stored) => {
-        if (cancelled) return;
-        const taken = new Set(BATHROOM_SERIES.map((series) => series.id));
-        setAdded(
-          stored.map((entry) => {
-            const series = toCollectionSeries(entry);
-            let id = series.id;
-            for (let n = 2; taken.has(id); n++) id = `${series.id}-${n}`;
-            taken.add(id);
-            return { item: { ...series, id }, position: entry.position ?? null };
-          }),
-        );
-      })
-      // The built-in series still show if this fails.
-      .catch((err) => console.error("Couldn't load the added collections:", err));
+      .then((stored) => !cancelled && setSeries(stored.map(toCollectionSeries)))
+      .catch((err) => {
+        console.error("Couldn't load the collections:", err);
+        if (!cancelled) setFailed(true);
+      });
     return () => {
       cancelled = true;
     };
   }, []);
 
-  return arrangeSeries(BATHROOM_SERIES, added);
+  return { series, failed };
 };
 
 const BathroomCollectionPage = () => {
-  const allSeries = useAllSeries();
+  const { series: loadedSeries, failed } = useAllSeries();
+  const allSeries = loadedSeries ?? [];
   const [search, setSearch] = useState("");
   const query = search.trim().toLowerCase();
 
@@ -137,7 +124,14 @@ const BathroomCollectionPage = () => {
         </nav>
 
         <div className="mt-10 md:mt-14">
-          {visibleSeries.length === 0 && (
+          {!loadedSeries && (
+            <p role="status" className="min-h-[50vh] py-14 text-sm text-white/60">
+              {failed
+                ? "The collections couldn't be loaded. Please refresh the page to try again."
+                : "Loading collections…"}
+            </p>
+          )}
+          {loadedSeries && query && visibleSeries.length === 0 && (
             <div className="border-t border-white/10 py-14 text-sm text-white/60">
               <p>No series or pieces match "{search.trim()}".</p>
               <button

@@ -2,9 +2,8 @@ import apiClient from "./clientApi";
 import type { CollectionSeries, PieceGroup } from "../data/bathroomCollection";
 import type { Market } from "../lib/markets";
 
-// Bathroom Collection series added from the dashboard — /api/collections
-// (backend/src/collections.ts). The built-in series live in
-// data/bathroomCollection.ts; the page shows these after them.
+// The Bathroom Collection page's series — /api/collections
+// (backend/src/collections.ts). Managed from the dashboard.
 
 export interface SeriesColorInput {
   name: string;
@@ -37,29 +36,18 @@ export interface SeriesInput {
   markets?: Market[];
 }
 
-// The page's order: the built-in series in their own order, with each added
-// series placed at its position (1 = first) and the ones after it moved
-// down one. `added` comes oldest first, so of two with the same position the
-// older one comes first; ones with no position (or past the end) go last.
-export const arrangeSeries = <T,>(
-  builtIn: T[],
-  added: Array<{ item: T; position: number | null }>,
+// The page's order with one series moved to (or added at) a position, 1 =
+// first: the one there and those after it move down one. null puts it at the
+// end, where the other ones without a position also are. `others` comes in the
+// page's order. The server does the same on save (backend/src/collections.ts).
+export const placeSeries = <T,>(
+  others: Array<{ item: T; position: number | null }>,
+  item: T,
+  position: number | null,
 ): T[] => {
-  const result = [...builtIn];
-  const placed = added
-    .filter((entry) => entry.position !== null)
-    .sort((a, b) => (a.position as number) - (b.position as number));
-  let lastIndex = -1;
-  for (const { item, position } of placed) {
-    // In increasing order of position, each one lands where it asked to be;
-    // a tie goes straight after the one before it.
-    const index = Math.min(Math.max((position as number) - 1, lastIndex + 1), result.length);
-    result.splice(index, 0, item);
-    lastIndex = index;
-  }
-  for (const entry of added) {
-    if (entry.position === null) result.push(entry.item);
-  }
+  const result = others.map((entry) => entry.item);
+  const placed = others.filter((entry) => entry.position !== null).length;
+  result.splice(position === null ? result.length : Math.min(position - 1, placed), 0, item);
   return result;
 };
 
@@ -76,7 +64,7 @@ export interface ManagedSeries extends StoredSeries {
   lastEditedByEmail: string | null;
 }
 
-// Shaped like the built-in series, so the page renders both the same way.
+// In the shape SeriesSection shows, on the page and in the form's preview.
 // Colours become names, with their swatch colours in `swatches`.
 export const toCollectionSeries = (
   series: SeriesInput & { slug?: string },
@@ -106,7 +94,7 @@ export const toCollectionSeries = (
   };
 };
 
-// Public, no sign-in needed.
+// Public, no sign-in needed. In the page's order.
 export const getCollections = async (): Promise<StoredSeries[]> => {
   const { data } = await apiClient.get<StoredSeries[]>("/collections");
   return data;

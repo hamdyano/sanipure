@@ -2,10 +2,10 @@ import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import axios from "axios";
 import { uploadProductImage } from "../../api/clientApi";
 import {
-  arrangeSeries,
   createCollection,
   deleteCollection,
   getManagedCollections,
+  placeSeries,
   toCollectionSeries,
   updateCollection,
   type ManagedSeries,
@@ -14,7 +14,6 @@ import {
   type SeriesPieceInput,
 } from "../../api/collectionsApi";
 import {
-  BATHROOM_SERIES,
   GLAZE_COLORS,
   PIECE_GROUPS,
   type PieceGroup,
@@ -64,8 +63,6 @@ let nextPieceKey = 1;
 interface OrderEntry {
   key: string;
   name: string;
-  /** Added from the dashboard, rather than built in. */
-  added?: boolean;
 }
 
 const DRAFT_KEY = "__draft__";
@@ -179,7 +176,7 @@ const ChipInput = ({
   );
 };
 
-// The glazes used across the built-in series as one-click toggles, plus any
+// The usual glazes as one-click toggles, plus any
 // other colour with its own name and swatch.
 const ColorPicker = ({
   colors,
@@ -437,29 +434,23 @@ const CollectionManager = ({ onClose }: { onClose: () => void }) => {
   };
   const previewSeries = toCollectionSeries(draft);
 
-  // The page's order as it is now (for the numbers on the cards above), and
-  // as it would be with this form saved (for the preview and the order list
-  // under the Position box). The edited series keeps its place among the
-  // others by age, which decides ties.
-  const builtInEntries: OrderEntry[] = BATHROOM_SERIES.map((series) => ({
-    key: `built-in-${series.id}`,
-    name: series.name,
-  }));
+  // The page's order as it would be with this form saved (for the preview and
+  // the order list under the Position box). `collections` is already in the
+  // page's order; an edited series whose position isn't changed stays put.
   const savedEntries = collections.map((series) => ({
-    item: { key: series.id, name: series.name, added: true },
+    item: { key: series.id, name: series.name },
     position: series.position,
   }));
-  const savedOrder = arrangeSeries(builtInEntries, savedEntries);
-  const draftEntry = {
-    item: { key: DRAFT_KEY, name: name.trim() || "This collection", added: true },
-    position: positionValue,
-  };
-  const draftOrder = arrangeSeries(
-    builtInEntries,
-    editingId
-      ? savedEntries.map((entry) => (entry.item.key === editingId ? draftEntry : entry))
-      : [...savedEntries, draftEntry],
-  );
+  const draftEntry: OrderEntry = { key: DRAFT_KEY, name: name.trim() || "This collection" };
+  const edited = collections.find((series) => series.id === editingId);
+  const draftOrder: OrderEntry[] =
+    edited && edited.position === positionValue
+      ? savedEntries.map(({ item }) => (item.key === editingId ? draftEntry : item))
+      : placeSeries(
+          savedEntries.filter(({ item }) => item.key !== editingId),
+          draftEntry,
+          positionValue,
+        );
   const previewIndex = draftOrder.findIndex((entry) => entry.key === DRAFT_KEY);
 
   const handleSave = async () => {
@@ -527,6 +518,7 @@ const CollectionManager = ({ onClose }: { onClose: () => void }) => {
       showSuccessToast("Collection deleted successfully");
       if (editingId === series.id) resetForm();
       setCollections((prev) => prev.filter((c) => c.id !== series.id));
+      load(); // the ones after it have moved up one
     } catch (err) {
       reportError(err);
     } finally {
@@ -548,15 +540,15 @@ const CollectionManager = ({ onClose }: { onClose: () => void }) => {
       </div>
 
       <p className="mb-6 text-sm text-white/50">
-        Collections added here appear on the Bathroom Collection page alongside the{" "}
-        {BATHROOM_SERIES.length} built-in series, at the position you choose.
+        These are all the series on the Bathroom Collection page, in the page's order. Changes
+        show on the page once saved.
       </p>
 
       {loading && <p className="mb-6 text-sm text-white/60">Loading collections…</p>}
 
       {!loading && collections.length > 0 && (
         <div className="mb-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {collections.map((series) => (
+          {collections.map((series, index) => (
             <div
               key={series.id}
               className="flex flex-col overflow-hidden rounded-xl border border-white/10 bg-black"
@@ -566,7 +558,7 @@ const CollectionManager = ({ onClose }: { onClose: () => void }) => {
                 <div className="min-w-0">
                   <p className="text-xs uppercase tracking-wide text-white/40">
                     Series{" "}
-                    {String(savedOrder.findIndex((e) => e.key === series.id) + 1).padStart(2, "0")}
+                    {String(index + 1).padStart(2, "0")}
                     {series.position === null && " · at the end"}
                   </p>
                   <p className="truncate text-sm font-medium text-white">{series.name}</p>
@@ -665,9 +657,7 @@ const CollectionManager = ({ onClose }: { onClose: () => void }) => {
                   className={`rounded-full border px-2.5 py-1 text-[0.6875rem] ${
                     entry.key === DRAFT_KEY
                       ? "border-white bg-white font-medium text-black"
-                      : entry.added
-                        ? "border-white/30 text-white/70"
-                        : "border-white/10 text-white/40"
+                      : "border-white/30 text-white/70"
                   }`}
                 >
                   {String(index + 1).padStart(2, "0")} {entry.name}

@@ -1,14 +1,14 @@
 import type { Request, Response } from "express";
 import { prisma } from "./prisma";
+import type { Prisma } from "./generated/prisma/client";
 import type { AuthedRequest } from "./authMiddleware";
 import { createMemoryCache } from "./cache";
 import { deleteUploads } from "./storage";
 import { httpUrl } from "./products";
 import { MARKETS, parseMarkets, visitorMarket, type Market } from "./geo";
 
-// Bathroom Collection series added from the dashboard (model BathroomSeries
-// in schema.prisma). The built-in series stay in the frontend's
-// data/bathroomCollection.ts; the page shows these after them.
+// The Bathroom Collection page's series (model BathroomSeries in
+// schema.prisma), all managed from the dashboard.
 
 export const PIECE_GROUPS = ["Washbasin", "Toilet", "Bidet", "Set"] as const;
 type PieceGroup = (typeof PIECE_GROUPS)[number];
@@ -176,6 +176,38 @@ const fileUrls = (series: { cover: string; pieces: unknown }): Set<string> => {
   return urls;
 };
 
+// The page's order: by position, then the ones without a position. Two with
+// the same position (only possible in rows saved before placeSeries) are
+// oldest first.
+export const PAGE_ORDER: Prisma.BathroomSeriesOrderByWithRelationInput[] = [
+  { position: { sort: "asc", nulls: "last" } },
+  { createdAt: "asc" },
+];
+
+// Renumbering can take one small query per series, over a remote connection.
+export const TRANSACTION_OPTIONS = { maxWait: 10_000, timeout: 30_000 };
+
+// Numbers the series 1, 2, 3… in the page's order, so no two ever share a
+// position. With `moved`, that series is first put at the position it has,
+// and the one there and those after it move down one. Ones without a position
+// stay that way, at the end.
+const renumberSeries = async (tx: Prisma.TransactionClient, moved?: string) => {
+  const rows = await tx.bathroomSeries.findMany({
+    where: { position: { not: null } },
+    orderBy: PAGE_ORDER,
+    select: { id: true, position: true },
+  });
+  const movedRow = rows.find((row) => row.id === moved);
+  const order = rows.filter((row) => row !== movedRow);
+  if (movedRow) order.splice((movedRow.position as number) - 1, 0, movedRow);
+
+  for (const [index, row] of order.entries()) {
+    if (row.position !== index + 1) {
+      await tx.bathroomSeries.update({ where: { id: row.id }, data: { position: index + 1 } });
+    }
+  }
+};
+
 type SeriesRow = Awaited<ReturnType<typeof prisma.bathroomSeries.findMany>>[number];
 
 const toPublic = (row: SeriesRow) => ({
@@ -207,14 +239,12 @@ const fail = (res: Response, err: unknown, action: string) => {
   res.status(500).json({ message: "Something went wrong saving the collection" });
 };
 
-// GET /api/collections — public. Oldest first; the page places each one by
-// its position (see arrangeSeries in the frontend's collectionsApi.ts), and
-// of two with the same position the older comes first. Only the series for
-// the visitor's market (see visitorMarket in geo.ts).
+// GET /api/collections — public, in the page's order. Only the series for the
+// visitor's market (see visitorMarket in geo.ts).
 export const getSeries = async (req: Request, res: Response) => {
   try {
     const all = await seriesCache.get(CACHE_KEY, async () => {
-      const rows = await prisma.bathroomSeries.findMany({ orderBy: { createdAt: "asc" } });
+      const rows = await prisma.bathroomSeries.findMany({ orderBy: PAGE_ORDER });
       return rows.map((row) => ({ series: toPublic(row), markets: seriesMarkets(row.markets) }));
     });
     const market = visitorMarket(req);
@@ -228,10 +258,10 @@ export const getSeries = async (req: Request, res: Response) => {
   }
 };
 
-// GET /api/collections/manage — data entry and admins.
+// GET /api/collections/manage — data entry and admins, in the page's order.
 export const getManagedSeries = async (req: AuthedRequest, res: Response) => {
   try {
-    const rows = await prisma.bathroomSeries.findMany({ orderBy: { createdAt: "asc" } });
+    const rows = await prisma.bathroomSeries.findMany({ orderBy: PAGE_ORDER });
     res.json(rows.map(toManaged));
   } catch (err) {
     console.error("getManagedSeries failed:", err);
@@ -244,15 +274,20 @@ export const getManagedSeries = async (req: AuthedRequest, res: Response) => {
 export const createSeries = async (req: AuthedRequest, res: Response) => {
   try {
     const data = parseSeries(req.body);
-    const row = await prisma.bathroomSeries.create({
-      data: {
-        ...data,
-        slug: await uniqueSlug(data.name),
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        pieces: data.pieces as any,
-        createdByEmail: req.userEmail ?? null,
-      },
-    });
+    const slug = await uniqueSlug(data.name);
+    const row = await prisma.$transaction(async (tx) => {
+      const { id } = await tx.bathroomSeries.create({
+        data: {
+          ...data,
+          slug,
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          pieces: data.pieces as any,
+          createdByEmail: req.userEmail ?? null,
+        },
+      });
+      await renumberSeries(tx, id);
+      return tx.bathroomSeries.findUniqueOrThrow({ where: { id } });
+    }, TRANSACTION_OPTIONS);
     seriesCache.clear();
     res.status(201).json(toManaged(row));
   } catch (err) {
@@ -272,17 +307,22 @@ export const updateSeries = async (req: AuthedRequest, res: Response) => {
     }
 
     const data = parseSeries(req.body);
-    const row = await prisma.bathroomSeries.update({
-      where: { id },
-      data: {
-        ...data,
-        slug: data.name === existing.name ? existing.slug : await uniqueSlug(data.name, id),
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        pieces: data.pieces as any,
-        lastEditedAt: new Date(),
-        lastEditedByEmail: req.userEmail ?? null,
-      },
-    });
+    const slug = data.name === existing.name ? existing.slug : await uniqueSlug(data.name, id);
+    const row = await prisma.$transaction(async (tx) => {
+      await tx.bathroomSeries.update({
+        where: { id },
+        data: {
+          ...data,
+          slug,
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          pieces: data.pieces as any,
+          lastEditedAt: new Date(),
+          lastEditedByEmail: req.userEmail ?? null,
+        },
+      });
+      await renumberSeries(tx, data.position === existing.position ? undefined : id);
+      return tx.bathroomSeries.findUniqueOrThrow({ where: { id } });
+    }, TRANSACTION_OPTIONS);
     seriesCache.clear();
 
     const stillUsed = fileUrls(row);
@@ -304,7 +344,10 @@ export const deleteSeries = async (req: AuthedRequest, res: Response) => {
       res.status(404).json({ message: "Collection not found" });
       return;
     }
-    await prisma.bathroomSeries.delete({ where: { id } });
+    await prisma.$transaction(async (tx) => {
+      await tx.bathroomSeries.delete({ where: { id } });
+      await renumberSeries(tx);
+    }, TRANSACTION_OPTIONS);
     seriesCache.clear();
     await deleteUploads(fileUrls(existing));
     res.status(204).end();
